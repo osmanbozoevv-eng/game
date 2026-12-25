@@ -17,7 +17,7 @@ html, body {
   overflow: hidden;
   overscroll-behavior: none;
   -webkit-text-size-adjust: 100%;
-  background: #122b16;
+  background: #04070c;
   font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
   color: var(--text);
   -webkit-user-select: none;
@@ -647,11 +647,16 @@ kbd {
 
 /* ---------- Responsive ---------- */
 @media (max-width: 760px) {
-  .hud-left { width: 184px; }
+  .hud-left { width: 196px; }
   .bar-label { width: 64px; font-size: 10px; }
   .bar { height: 16px; }
-  .hud-center { top: calc(92px + env(safe-area-inset-top, 0px)); width: 62vw; }
-  #day-label { font-size: 18px; }
+  .hud-center {
+    top: calc(10px + env(safe-area-inset-top, 0px));
+    left: auto; right: calc(12px + env(safe-area-inset-right, 0px));
+    transform: none; width: auto; text-align: right;
+  }
+  .hud-right { top: calc(56px + env(safe-area-inset-top, 0px)); }
+  #day-label { font-size: 17px; }
   #banana-label { font-size: 14px; }
   .counter { min-width: 58px; padding: 4px 8px; }
   .counter-name { font-size: 8.5px; }
@@ -660,7 +665,7 @@ kbd {
   .controls-grid { grid-template-columns: 1fr; }
   #upgrade-cards { grid-template-columns: 1fr; }
   .panel { padding: 22px 18px; }
-  .objective { font-size: 11.5px; }
+  .objective { font-size: 10.5px; padding: 5px 8px; line-height: 1.25; }
   .loc-thumb { height: 60px; }
 }
 
@@ -671,5 +676,10 @@ kbd {
   #btn-throw { width: 58px; height: 58px; }
   #look-hint { display: none !important; }
   #minimap { width: 92px; height: 92px; }
-  .hud-center { top: calc(8px + env(safe-area-inset-top, 0px)); }
+  .hud-center {
+    top: calc(8px + env(safe-area-inset-top, 0px));
+    left: 50%; right: auto; transform: translateX(-50%);
+    width: min(440px, 44vw); text-align: center;
+  }
+  .hud-right { top: calc(12px + env(safe-area-inset-top, 0px)); }
 }
