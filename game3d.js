@@ -42,40 +42,40 @@
   // ---------------- Конфигурации ----------------
   var LOCATIONS = [
     {
-      id: "jungle", name: "Джунгли", desc: "Зелень, пруд и бабочки", bananas: 6, monsters: 1,
-      leafy: 46, bare: 0, stalag: 0, walls: 8, rocks: 12, columns: 5, tufts: 80, flowers: 24,
-      ground: "grass", wall: "stone", border: "jungle", decor: "pond",
-      skyTop: 0x5db3e8, skyBottom: 0xcfead0, fog: 0x9fd3a8, fogNear: 10, fogFar: 54,
-      hemiSky: 0xcfe8ff, hemiGround: 0x3a6b35, hemiInt: 0.95, sun: 0xfff1c4, sunInt: 0.9, sunTint: 0xffe9a8,
+      id: "forest", name: "Ночной лес", desc: "Луна, башня и тёмные сосны", bananas: 6, monsters: 1,
+      leafy: 40, bare: 10, stalag: 0, walls: 6, rocks: 14, columns: 0, tufts: 70, flowers: 0,
+      ground: "grass", wall: "stone", border: "forest", decor: "pond",
+      skyTop: 0x0a1526, skyBottom: 0x33455e, fog: 0x1a2736, fogNear: 9, fogFar: 48,
+      hemiSky: 0x8fb0d8, hemiGround: 0x1c2f22, hemiInt: 0.55, sun: 0xbdd2f2, sunInt: 0.6, sunTint: 0xdfe9ff,
       monsterSpeedMul: 1.0, lantern: false, butterflies: true,
-      pMode: "float", pColor: 0xffe98a, pSize: 0.15, pOpacity: 0.75, pAdd: true
+      pMode: "float", pColor: 0xcfe4ff, pSize: 0.12, pOpacity: 0.7, pAdd: true
     },
     {
-      id: "ruins", name: "Руины храма", desc: "Закат, стены и факелы", bananas: 7, monsters: 2,
-      leafy: 18, bare: 12, stalag: 0, walls: 14, rocks: 10, columns: 10, tufts: 36, flowers: 10,
-      ground: "sand", wall: "ruins", border: "ruins", decor: "torch",
-      skyTop: 0x5468b8, skyBottom: 0xffc27d, fog: 0xe8a56b, fogNear: 8, fogFar: 46,
-      hemiSky: 0xffd9b0, hemiGround: 0x6b4a2f, hemiInt: 0.8, sun: 0xffb36b, sunInt: 0.8, sunTint: 0xffbe78,
-      monsterSpeedMul: 1.05, lantern: false, butterflies: true,
-      pMode: "float", pColor: 0xffd9a0, pSize: 0.1, pOpacity: 0.55, pAdd: true
+      id: "hall", name: "Бетонный зал", desc: "Лампы, туман и граффити MONKEYS", bananas: 7, monsters: 2,
+      leafy: 0, bare: 0, stalag: 0, walls: 10, rocks: 6, columns: 14, tufts: 0, flowers: 0,
+      ground: "concrete", wall: "hall", border: "hall", decor: "lights",
+      skyTop: 0x0a0c0e, skyBottom: 0x14181c, fog: 0x11151a, fogNear: 7, fogFar: 50,
+      hemiSky: 0x9fb4c4, hemiGround: 0x1a1c1e, hemiInt: 0.5, sun: 0xd6dee6, sunInt: 0.35, sunTint: 0xffffff,
+      monsterSpeedMul: 1.05, lantern: false, butterflies: false,
+      pMode: "float", pColor: 0xd8e4ee, pSize: 0.09, pOpacity: 0.5, pAdd: true
     },
     {
-      id: "cave", name: "Пещера кристаллов", desc: "Темно! Включится фонарь", bananas: 8, monsters: 2,
-      leafy: 0, bare: 0, stalag: 18, walls: 10, rocks: 16, columns: 6, tufts: 0, flowers: 0,
-      ground: "dark", wall: "cave", border: "cave", decor: "crystal",
-      skyTop: 0x05070f, skyBottom: 0x14202e, fog: 0x0a121e, fogNear: 4, fogFar: 30,
-      hemiSky: 0x8fb8ff, hemiGround: 0x22262e, hemiInt: 0.5, sun: 0x9db8ff, sunInt: 0.22, sunTint: 0xaFC4ff,
+      id: "corridor", name: "Красный коридор", desc: "Темно и страшно. Включится фонарь", bananas: 8, monsters: 2,
+      leafy: 0, bare: 0, stalag: 0, walls: 12, rocks: 10, columns: 8, tufts: 0, flowers: 0,
+      ground: "concreteDark", wall: "corridor", border: "corridor", decor: "redlight",
+      skyTop: 0x040405, skyBottom: 0x0b0a0c, fog: 0x070708, fogNear: 3.5, fogFar: 30,
+      hemiSky: 0x6b4a52, hemiGround: 0x0a0a0c, hemiInt: 0.38, sun: 0x8a97ad, sunInt: 0.12, sunTint: 0xffffff,
       monsterSpeedMul: 0.95, lantern: true, butterflies: false,
-      pMode: "fall", pColor: 0x9db8ff, pSize: 0.08, pOpacity: 0.55, pAdd: false
+      pMode: "fall", pColor: 0xd8b8b8, pSize: 0.07, pOpacity: 0.5, pAdd: false
     },
     {
-      id: "volcano", name: "Вулкан", desc: "Лава, пепел и жара", bananas: 9, monsters: 3,
-      leafy: 0, bare: 14, stalag: 0, walls: 8, rocks: 22, columns: 7, tufts: 0, flowers: 0,
-      ground: "lava", wall: "volcano", border: "volcano", decor: "lava",
-      skyTop: 0x2b1626, skyBottom: 0xff8a4a, fog: 0x8a3b26, fogNear: 7, fogFar: 44,
-      hemiSky: 0xff9a6b, hemiGround: 0x3a2018, hemiInt: 0.65, sun: 0xff8c4a, sunInt: 0.75, sunTint: 0xff9a55,
+      id: "lab", name: "Лаборатория", desc: "Клетки, зелёная химия и пар", bananas: 9, monsters: 3,
+      leafy: 0, bare: 0, stalag: 0, walls: 8, rocks: 8, columns: 6, tufts: 0, flowers: 0,
+      ground: "concrete", wall: "lab", border: "lab", decor: "lava",
+      skyTop: 0x06100e, skyBottom: 0x10201c, fog: 0x0c1714, fogNear: 6, fogFar: 44,
+      hemiSky: 0xa8d8c8, hemiGround: 0x14201c, hemiInt: 0.55, sun: 0xcfe8dd, sunInt: 0.4, sunTint: 0xd8ffe9,
       monsterSpeedMul: 1.1, lantern: false, butterflies: false,
-      pMode: "fall", pColor: 0xffa050, pSize: 0.13, pOpacity: 0.9, pAdd: false
+      pMode: "fall", pColor: 0x9fe8c8, pSize: 0.1, pOpacity: 0.65, pAdd: false
     }
   ];
 
@@ -86,10 +86,10 @@
   ];
 
   var SKINS = [
-    { name: "Коричневая", color: 0x8b5a2b },
-    { name: "Серая", color: 0x8a8d90 },
-    { name: "Золотая", color: 0xd9a91f },
-    { name: "Розовая", color: 0xd67a9a }
+    { name: "Фиолетовая", color: 0x8b3ff5 },
+    { name: "Красная", color: 0xd92b2b },
+    { name: "Синяя", color: 0x2b6fd9 },
+    { name: "Чёрная", color: 0x3a3a42 }
   ];
 
   var UPGRADES = [
@@ -100,7 +100,7 @@
     { id: "bag", badge: "×3", name: "Сумка кокосов", desc: "+3 кокоса сейчас, а оглушённые монстры лежат дольше." },
     { id: "nose", badge: "НЮХ", name: "Острый нюх", desc: "Бананы и кокосы подбираются с заметно большего расстояния." },
     { id: "jump", badge: "ПРЫЖОК", name: "Пружинные лапы", desc: "Прыжок на 35% выше — красиво удрать от лап!" },
-    { id: "luck", badge: "+++", name: "Удача джунглей", desc: "Золотой банан лечит полностью, а очки за день +50%." }
+    { id: "luck", badge: "+++", name: "Удача ночи", desc: "Золотой банан лечит полностью, а очки за день +50%." }
   ];
 
   function defaultMods() {
@@ -260,7 +260,7 @@
     src.loop = true;
     var filter = audioCtx.createBiquadFilter();
     filter.type = "lowpass";
-    var cfg = { jungle: [750, 0.05], ruins: [420, 0.045], cave: [260, 0.03], volcano: [150, 0.11] }[locId] || [500, 0.05];
+    var cfg = { forest: [750, 0.05], hall: [300, 0.035], corridor: [260, 0.03], lab: [170, 0.09] }[locId] || [500, 0.05];
     filter.frequency.value = cfg[0];
     var g = audioCtx.createGain();
     g.gain.value = muted ? 0 : cfg[1];
@@ -273,15 +273,19 @@
     ambNodes.gain.gain.value = muted ? 0 : ambNodes.baseVol;
     ambT -= dt;
     if (ambT > 0) return;
-    if (ambId === "jungle" || ambId === "ruins") {
+    if (ambId === "forest") {
       ambT = rand(1.6, 4.2);
       var f0 = rand(1800, 3400);
       for (var ci3 = 0; ci3 < 3; ci3++) tone(f0 * (1 + ci3 * 0.18), 0.07, "sine", 0.035, ci3 * 0.09, f0 * 1.25);
-    } else if (ambId === "cave") {
+    } else if (ambId === "hall") {
+      ambT = rand(2.2, 5.0);
+      tone(rand(150, 230), 0.2, "square", 0.045, 0, 85);
+      noiseS(0.09, 0.04, 0.02, 1800);
+    } else if (ambId === "corridor") {
       ambT = rand(0.9, 2.4);
       tone(rand(700, 1100), 0.12, "sine", 0.05, 0, 240);
       tone(rand(1400, 2000), 0.2, "sine", 0.012, 0.28, 900);
-    } else if (ambId === "volcano") {
+    } else if (ambId === "lab") {
       ambT = rand(1.2, 2.6);
       noiseS(0.5, 0.05, 0, 120);
     } else {
@@ -325,7 +329,7 @@
   var bossIntroShown = false, bossIntroTimer = null;
   var windUniform = { value: 0 };
   var perfStep = 0, perfAccum = 0, perfFrames = 0, perfToastShown = false, perfStage = 0;
-  var smokePuffs = [], mistSprites = [], birds = [], flyers = [], shafts = [];
+  var smokePuffs = [], mistSprites = [], birds = [], flyers = [], shafts = [], cagedHeads = [], fogSprites = [];
   var heartbeatT = 0, lastChaseToast = -10, lastBossToast = -10;
   var clouds = [];
   var bossAlive = null;
@@ -355,7 +359,9 @@
         grass: ["#4c7f36", "#426e2f", "#578c3f", "#5d9a45", "#3a6629"],
         sand: ["#c2a15c", "#b08d4c", "#d1b06a", "#a98444", "#cbb276"],
         dark: ["#4a4d52", "#3a3d44", "#5a5e66", "#33363d", "#565b63"],
-        lava: ["#2b2320", "#1e1917", "#3d2f28", "#241d1a", "#45352a"]
+        lava: ["#2b2320", "#1e1917", "#3d2f28", "#241d1a", "#45352a"],
+        concrete: ["#454a50", "#3c4147", "#50565d", "#363b41", "#535961"],
+        concreteDark: ["#2a2d31", "#232527", "#32363b", "#1e2023", "#363a40"]
       };
       var pal = palettes[kind] || palettes.grass;
       g.fillStyle = pal[0]; g.fillRect(0, 0, s, s);
@@ -422,6 +428,27 @@
           g.stroke();
         }
         g.shadowBlur = 0;
+      } else if (kind === "concrete" || kind === "concreteDark") {
+        // бетон: швы плит, пятна, трещины
+        g.strokeStyle = "rgba(12,14,16,0.7)"; g.lineWidth = 5;
+        for (var y3 = 0; y3 <= s; y3 += 128) { g.beginPath(); g.moveTo(0, y3); g.lineTo(s, y3); g.stroke(); }
+        for (var x3 = 0; x3 <= s; x3 += 128) { g.beginPath(); g.moveTo(x3, 0); g.lineTo(x3, s); g.stroke(); }
+        g.strokeStyle = "rgba(255,255,255,0.10)"; g.lineWidth = 2;
+        for (var y4 = 5; y4 <= s; y4 += 128) { g.beginPath(); g.moveTo(0, y4); g.lineTo(s, y4); g.stroke(); }
+        for (var st5 = 0; st5 < 26; st5++) {
+          g.fillStyle = "rgba(10,12,14," + rand(0.10, 0.28) + ")";
+          g.beginPath();
+          g.ellipse(rand(0, s), rand(0, s), rand(18, 70), rand(10, 40), rand(0, 3), 0, Math.PI * 2);
+          g.fill();
+        }
+        g.strokeStyle = "rgba(15,17,19,0.65)";
+        for (var ck2 = 0; ck2 < 14; ck2++) {
+          g.lineWidth = rand(1, 2.2);
+          var cx9 = rand(0, s), cy9 = rand(0, s);
+          g.beginPath(); g.moveTo(cx9, cy9);
+          for (var sg2 = 0; sg2 < 4; sg2++) { cx9 += rand(-40, 40); cy9 += rand(-40, 40); g.lineTo(cx9, cy9); }
+          g.stroke();
+        }
       }
     }, 12);
   }
@@ -617,6 +644,63 @@
     mat.customProgramCacheKey = function () { return "windleaf" + amp; };
   }
 
+  // Граффити на стене: трафаретная надпись с потёками краски
+  function graffitiTexture(text, color, withCrown) {
+    var c = document.createElement("canvas");
+    c.width = 1024; c.height = 320;
+    var g = c.getContext("2d");
+    g.clearRect(0, 0, 1024, 320);
+    g.fillStyle = color;
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.font = "900 150px Arial, sans-serif";
+    g.fillText(text, 512, 150);
+    // потёки вниз от букв
+    for (var d = 0; d < 26; d++) {
+      var dx2 = rand(120, 900);
+      var len = rand(18, 85);
+      g.globalAlpha = rand(0.45, 0.9);
+      g.fillRect(dx2, 215, rand(3, 7), len);
+      g.beginPath();
+      g.arc(dx2 + 2, 215 + len, rand(3, 6), 0, Math.PI * 2);
+      g.fill();
+    }
+    g.globalAlpha = 1;
+    if (withCrown) {
+      // корона над надписью
+      g.save();
+      g.translate(512, 52);
+      g.beginPath();
+      g.moveTo(-58, 26); g.lineTo(-58, -18); g.lineTo(-30, 6); g.lineTo(0, -26);
+      g.lineTo(30, 6); g.lineTo(58, -18); g.lineTo(58, 26);
+      g.closePath();
+      g.fill();
+      g.restore();
+    }
+    var tex = new THREE.CanvasTexture(c);
+    tex.anisotropy = 4;
+    return tex;
+  }
+
+  // Сетка-решетка для клеток
+  function cageTexture() {
+    var c = document.createElement("canvas");
+    c.width = 256; c.height = 256;
+    var g = c.getContext("2d");
+    g.clearRect(0, 0, 256, 256);
+    g.strokeStyle = "rgba(190,198,205,0.95)";
+    g.lineWidth = 5;
+    for (var x4 = 0; x4 <= 256; x4 += 32) {
+      g.beginPath(); g.moveTo(x4, 0); g.lineTo(x4, 256); g.stroke();
+      g.beginPath(); g.moveTo(0, x4); g.lineTo(256, x4); g.stroke();
+    }
+    var tex = new THREE.CanvasTexture(c);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(2, 2);
+    return tex;
+  }
+
   // Градиент для лучей света: яркий сверху, сходит на нет вниз и по краям
   function shaftTexture() {
     var c = document.createElement("canvas");
@@ -644,30 +728,36 @@
   function initMaterials() {
     function groundMat(kind) {
       var tex = groundTexture(kind);
+      if (kind === "concrete" || kind === "concreteDark") {
+        // мокрый бетон: блики ламп тянутся по полу
+        return new THREE.MeshPhongMaterial({ map: tex, bumpMap: tex, bumpScale: 0.35, specular: 0x777777, shininess: 64 });
+      }
       return new THREE.MeshPhongMaterial({ specular: 0x000000, shininess: 0, map: tex, bumpMap: tex, bumpScale: 0.5 });
     }
     MAT.ground = {
       grass: groundMat("grass"),
       sand: groundMat("sand"),
       dark: groundMat("dark"),
-      lava: groundMat("lava")
+      lava: groundMat("lava"),
+      concrete: groundMat("concrete"),
+      concreteDark: groundMat("concreteDark")
     };
     var stoneTex = stoneTexture();
     function wallMat(tint) {
       return new THREE.MeshPhongMaterial({ specular: 0x000000, shininess: 0, map: stoneTex, bumpMap: stoneTex, bumpScale: 0.7, color: tint });
     }
     MAT.wall = {
-      stone: wallMat(0xffffff),
-      ruins: wallMat(0xe6c896),
-      cave: wallMat(0x707a8c),
-      volcano: wallMat(0x8a6250)
+      stone: wallMat(0x9aa48e),
+      hall: wallMat(0xaeb6bc),
+      corridor: wallMat(0x6e6e74),
+      lab: wallMat(0x8fa8a0)
     };
     var leafTex = leafTexture();
     MAT.border = {
-      jungle: new THREE.MeshPhongMaterial({ specular: 0x000000, shininess: 0, map: leafTex, bumpMap: leafTex, bumpScale: 0.4, color: 0xbfe8b0 }),
-      ruins: new THREE.MeshLambertMaterial({ color: 0x77743c }),
-      cave: new THREE.MeshLambertMaterial({ color: 0x3c414a }),
-      volcano: new THREE.MeshLambertMaterial({ color: 0x33261f })
+      forest: new THREE.MeshPhongMaterial({ specular: 0x000000, shininess: 0, map: leafTex, bumpMap: leafTex, bumpScale: 0.4, color: 0x9fc48f }),
+      hall: new THREE.MeshLambertMaterial({ color: 0x3a4046 }),
+      corridor: new THREE.MeshLambertMaterial({ color: 0x2c2c30 }),
+      lab: new THREE.MeshLambertMaterial({ color: 0x24382f })
     };
     var barkTex = barkTexture();
     MAT.bark = new THREE.MeshPhongMaterial({ specular: 0x000000, shininess: 0, map: barkTex, bumpMap: barkTex, bumpScale: 0.9 });
@@ -681,14 +771,14 @@
     var furTex = furTexture();
     MAT.furTex = furTex;
     MAT.fur = new THREE.MeshPhongMaterial({ specular: 0x000000, shininess: 0, map: furTex, bumpMap: furTex, bumpScale: 0.55, color: SKINS[settings.skin].color });
-    MAT.skin = new THREE.MeshLambertMaterial({ color: 0xe8b07d });
+    MAT.skin = new THREE.MeshLambertMaterial({ color: 0xa99a8c });
     MAT.banana = new THREE.MeshLambertMaterial({ color: 0xffd23f, emissive: 0x554400 });
     MAT.bananaGold = new THREE.MeshLambertMaterial({ color: 0xffc93f, emissive: 0xaa7300 });
     MAT.coconut = new THREE.MeshLambertMaterial({ color: 0x6d4c2f });
     MAT.stem = new THREE.MeshLambertMaterial({ color: 0x2e7d32 });
     MAT.tooth = new THREE.MeshLambertMaterial({ color: 0xf5efdd });
     MAT.mouth = new THREE.MeshBasicMaterial({ color: 0x14090a });
-    MAT.belly = new THREE.MeshLambertMaterial({ color: 0xc9a06b });
+    MAT.belly = new THREE.MeshLambertMaterial({ color: 0xbdbdb4 });
     MAT.tongue = new THREE.MeshLambertMaterial({ color: 0xd66a7e });
     MAT.shadowBlob = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.16, depthWrite: false });
     MAT.flameOuter = new THREE.MeshBasicMaterial({ color: 0xff8c2a, transparent: true, opacity: 0.9 });
@@ -701,6 +791,8 @@
     MAT.lavaTex = groundTexture("lava");
     MAT.lavaTex.repeat.set(2, 2);
     MAT.lavaPool = new THREE.MeshBasicMaterial({ map: MAT.lavaTex, color: 0xff9a3d });
+    MAT.toxicPool = new THREE.MeshBasicMaterial({ map: MAT.lavaTex, color: 0x2fae7d });
+    MAT.toxicInner = new THREE.MeshBasicMaterial({ color: 0x35ffb0 });
     MAT.lavaInner = new THREE.MeshBasicMaterial({ color: 0xffb03a });
     MAT.pondTex = rippleTexture();
     MAT.pond = new THREE.MeshPhongMaterial({
@@ -709,6 +801,13 @@
     });
     MAT.fallTex = waterfallTexture();
     MAT.shaftTex = shaftTexture();
+    MAT.crate = new THREE.MeshPhongMaterial({ specular: 0x000000, shininess: 0, map: barkTex, bumpMap: barkTex, bumpScale: 0.4, color: 0xb08a5a });
+    MAT.barrel = new THREE.MeshPhongMaterial({ color: 0x55483a, specular: 0x2a2a2a, shininess: 22 });
+    MAT.cageTex = cageTexture();
+    MAT.graffitiMonkeys = graffitiTexture("MONKEYS", "#e8ecef", true);
+    MAT.graffitiRun = graffitiTexture("RUN →", "#ff3524", false);
+    MAT.redLamp = new THREE.MeshBasicMaterial({ color: 0xff2a18 });
+    MAT.panelLight = new THREE.MeshBasicMaterial({ color: 0xf2f7ff });
     MAT.waterfall = new THREE.MeshBasicMaterial({
       map: MAT.fallTex, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false
     });
@@ -735,7 +834,7 @@
     patchWind(MAT.leafA, 0.055);
     patchWind(MAT.leafB, 0.055);
     patchWind(MAT.leafC, 0.055);
-    patchWind(MAT.border.jungle, 0.04);
+    patchWind(MAT.border.forest, 0.04);
   }
 
   // ---------------- Three: инициализация ----------------
@@ -770,14 +869,14 @@
       sunLight.intensity = loc.sunInt;
     }
     if (renderer) {
-      var exposures = { jungle: 1.08, ruins: 1.14, cave: 1.25, volcano: 1.12 };
+      var exposures = { forest: 1.04, hall: 1.12, corridor: 1.3, lab: 1.08 };
       renderer.toneMappingExposure = exposures[loc.id] || 1.1;
     }
     startAmbience(loc.id);
     if (lanternLight) lanternLight.visible = !!loc.lantern;
     if (sunSprite) {
       sunSprite.material.color.setHex(loc.sunTint);
-      sunSprite.visible = loc.id !== "cave";
+      sunSprite.visible = loc.id !== "corridor";
     }
     updateSkyColors();
   }
@@ -922,7 +1021,7 @@
     }
     circleColliders = []; wallColliders = []; trees = [];
     tufts = []; flames = []; lavaPools = []; butterflies = []; fxLights = []; clouds = [];
-    smokePuffs = []; mistSprites = []; birds = []; shafts = [];
+    smokePuffs = []; mistSprites = []; birds = []; shafts = []; cagedHeads = []; fogSprites = [];
     worldGroup = new THREE.Group();
     scene.add(worldGroup);
 
@@ -987,6 +1086,62 @@
       worldGroup.add(m);
       shafts.push({ mesh: m, mat: mat, base: baseOpacity, phase: rand(0, 9) });
     }
+    // клетка с решёткой (иногда с сидящей обезьяной внутри)
+    function makeCage(x, z, rotY, withMonkey, tint) {
+      var g = new THREE.Group();
+      var postGeo = new THREE.CylinderGeometry(0.06, 0.06, 2.7, 6);
+      [[-1.3, -1.3], [1.3, -1.3], [-1.3, 1.3], [1.3, 1.3]].forEach(function (pc) {
+        var post = new THREE.Mesh(postGeo, MAT.barrel);
+        post.position.set(pc[0], 1.35, pc[1]);
+        g.add(post);
+      });
+      var topFrame = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.12, 2.9), MAT.barrel);
+      topFrame.position.y = 2.72;
+      g.add(topFrame);
+      var botFrame = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.1, 2.9), MAT.barrel);
+      botFrame.position.y = 0.06;
+      g.add(botFrame);
+      var gridMat = new THREE.MeshBasicMaterial({ map: MAT.cageTex, transparent: true, side: THREE.DoubleSide, alphaTest: 0.08 });
+      var side1 = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.5), gridMat);
+      side1.position.set(0, 1.35, 1.3);
+      g.add(side1);
+      var side2 = side1.clone();
+      side2.position.z = -1.3;
+      side2.rotation.y = Math.PI;
+      g.add(side2);
+      var side3 = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.5), gridMat);
+      side3.position.set(1.3, 1.35, 0);
+      side3.rotation.y = Math.PI / 2;
+      g.add(side3);
+      var side4 = side3.clone();
+      side4.position.x = -1.3;
+      side4.rotation.y = -Math.PI / 2;
+      g.add(side4);
+      if (withMonkey) {
+        var deco = makeMonsterMesh(tint, "gorilla");
+        deco.root.scale.setScalar(0.92);
+        deco.root.position.y = 0.05;
+        deco.bodyG.position.y = 0.48;
+        deco.legL.rotation.x = -1.5;
+        deco.legR.rotation.x = -1.5;
+        deco.armL.rotation.x = 0.55;
+        deco.armR.rotation.x = 0.55;
+        deco.headG.rotation.x = 0.38;
+        if (deco.jaw) deco.jaw.rotation.x = 0.06;
+        g.add(deco.root);
+        cagedHeads.push({ head: deco.headG, jaw: deco.jaw, phase: rand(0, 9) });
+      } else {
+        var innerCrate = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.9, 0.9), MAT.crate);
+        innerCrate.position.set(0.4, 0.45, 0.2);
+        innerCrate.rotation.y = 0.4;
+        g.add(innerCrate);
+      }
+      g.position.set(x, 0, z);
+      g.rotation.y = rotY;
+      g.userData.cage = true;
+      worldGroup.add(g);
+      landmarkSpot(x, z, 2.0);
+    }
     // горы на горизонте (в пещере скрыты туманом)
     for (var mi2 = 0; mi2 < 9; mi2++) {
       var ma = (mi2 / 9) * Math.PI * 2 + rand(-0.15, 0.15);
@@ -998,158 +1153,214 @@
       mountain.userData.noCast = true;
       worldGroup.add(mountain);
     }
-    if (loc.id === "volcano") {
-      var volc = new THREE.Mesh(new THREE.ConeGeometry(9.5, 13, 9), MAT.rockDark);
-      volc.position.set(29, 6.5, -29);
-      worldGroup.add(volc);
-      var crater = new THREE.Mesh(new THREE.CircleGeometry(2.3, 18), MAT.lavaInner);
-      crater.rotation.x = -Math.PI / 2;
-      crater.position.set(29, 12.4, -29);
-      crater.userData.noCast = true;
-      worldGroup.add(crater);
-      for (var sm = 0; sm < 7; sm++) {
-        var puffMat = new THREE.SpriteMaterial({
-          map: MAT.glowTex, color: 0x776a72, transparent: true, opacity: 0.32, depthWrite: false
-        });
-        var puff = new THREE.Sprite(puffMat);
-        puff.position.set(29 + rand(-1.5, 1.5), 13 + sm * 1.6, -29 + rand(-1.5, 1.5));
-        var pscale = rand(3.5, 6);
-        puff.scale.set(pscale, pscale, 1);
-        worldGroup.add(puff);
-        smokePuffs.push({ sprite: puff, phase: rand(0, 9), baseScale: pscale });
-      }
-      var volcLight = new THREE.PointLight(0xff5500, 1.1, 20, 1);
-      volcLight.position.set(29, 13.5, -29);
-      volcLight.visible = qualityHigh;
-      worldGroup.add(volcLight);
-      fxLights.push(volcLight);
-      landmarkSpot(29, -29, 7.4);
-    }
-    if (loc.id === "ruins") {
-      // гигантская каменная статуя обезьяны
-      var statue = new THREE.Group();
-      var stoneM = MAT.wall.ruins;
-      var sBase = new THREE.Mesh(new THREE.BoxGeometry(5.4, 1.1, 5.4), stoneM);
-      sBase.position.y = 0.55;
-      statue.add(sBase);
-      var sBody = new THREE.Mesh(new THREE.CylinderGeometry(1.7, 2.15, 3.6, 10), stoneM);
-      sBody.position.y = 2.9;
-      statue.add(sBody);
-      var sBelly = new THREE.Mesh(new THREE.SphereGeometry(1.25, 12, 10), stoneM);
-      sBelly.position.set(0, 2.6, 1.05);
-      sBelly.scale.set(1, 1.2, 0.7);
-      statue.add(sBelly);
-      var sHead = new THREE.Mesh(new THREE.SphereGeometry(1.85, 16, 12), stoneM);
-      sHead.position.y = 6.1;
-      sHead.scale.set(1, 0.95, 0.95);
-      statue.add(sHead);
-      var sBrow = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.5, 0.6), stoneM);
-      sBrow.position.set(0, 6.68, 1.45);
-      statue.add(sBrow);
-      [-1, 1].forEach(function (side) {
-        var sEye = new THREE.Mesh(new THREE.SphereGeometry(0.27, 8, 6), MAT.mouth);
-        sEye.position.set(side * 0.62, 6.18, 1.62);
-        sEye.userData.noCast = true;
-        statue.add(sEye);
-        var sEar = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.4, 10), stoneM);
-        sEar.rotation.z = Math.PI / 2;
-        sEar.position.set(side * 1.85, 6.1, 0);
-        statue.add(sEar);
-        var sArm = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.55, 3.4, 8), stoneM);
-        sArm.position.set(side * 2.0, 2.7, 0.5);
-        sArm.rotation.z = side * -0.22;
-        sArm.rotation.x = 0.18;
-        statue.add(sArm);
+    if (loc.id === "lab") {
+      // вольеры с обезьянами и паровыми вентилями
+      makeCage(16, -14, Math.atan2(-16, 14), true, 0x7b2ff2);
+      makeCage(24, -20, Math.atan2(-24, 20) + 0.3, false, 0x7b2ff2);
+      makeCage(-18, 16, Math.atan2(18, -16), true, 0xd92b2b);
+      var cageLight = new THREE.PointLight(0xbfe8ff, 0.9, 18, 1);
+      cageLight.position.set(16, 4.2, -14);
+      cageLight.visible = qualityHigh;
+      worldGroup.add(cageLight);
+      fxLights.push(cageLight);
+      // бочки с химией
+      [[20.5, -11], [21.4, -10.2], [-15, 19]].forEach(function (bp2) {
+        var barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 1.05, 12), MAT.barrel);
+        barrel.position.set(bp2[0], 0.53, bp2[1]);
+        worldGroup.add(barrel);
+        circleColliders.push({ x: bp2[0], z: bp2[1], r: 0.55 });
+        placedPts.push({ x: bp2[0], z: bp2[1] });
       });
-      var sMuzzle = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.0, 1.0), stoneM);
-      sMuzzle.position.set(0, 5.35, 1.45);
-      statue.add(sMuzzle);
-      var sCrown = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.7, 2.2), stoneM);
-      sCrown.position.y = 7.75;
-      statue.add(sCrown);
-      for (var mo = 0; mo < 6; mo++) {
-        var moss = new THREE.Mesh(new THREE.SphereGeometry(rand(0.5, 0.9), 8, 6), MAT.leafC);
-        moss.position.set(rand(-1.8, 1.8), rand(1.2, 7.6), rand(1.2, 2.0) * (mo % 2 ? 1 : -1));
-        moss.scale.y = 0.35;
-        moss.userData.noCast = true;
-        statue.add(moss);
-      }
-      statue.position.set(17, 0, 15);
-      statue.rotation.y = Math.atan2(-17, -15);
-      worldGroup.add(statue);
-      landmarkSpot(17, 15, 3.0);
+      // паровые вентили
+      [[12, -19], [-13, 11]].forEach(function (vp) {
+        var vent = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.6, 0.9, 10), MAT.barrel);
+        vent.position.set(vp[0], 0.45, vp[1]);
+        worldGroup.add(vent);
+        circleColliders.push({ x: vp[0], z: vp[1], r: 0.7 });
+        placedPts.push({ x: vp[0], z: vp[1] });
+        for (var sm2 = 0; sm2 < 4; sm2++) {
+          var puffMat2 = new THREE.SpriteMaterial({
+            map: MAT.glowTex, color: 0x9fd8c8, transparent: true, opacity: 0.3, depthWrite: false
+          });
+          var puff2 = new THREE.Sprite(puffMat2);
+          var pscale2 = rand(1.8, 3);
+          puff2.scale.set(pscale2, pscale2, 1);
+          puff2.position.set(vp[0], 1.2, vp[1]);
+          worldGroup.add(puff2);
+          smokePuffs.push({
+            sprite: puff2, phase: rand(0, 9), baseScale: pscale2,
+            bx: vp[0], bz: vp[1], by: 1.2, maxOp: 0.3
+          });
+        }
+      });
     }
-    if (loc.id === "jungle") {
-      // водопад у северной скалы
-      var cliff = new THREE.Mesh(new THREE.BoxGeometry(11, 10, 3.5), MAT.wall.stone);
-      cliff.position.set(-22, 5, -36.5);
-      worldGroup.add(cliff);
-      var fall = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 8.6), MAT.waterfall);
-      fall.position.set(-22, 4.6, -34.55);
-      fall.userData.noShadow = true;
-      worldGroup.add(fall);
-      var foam = new THREE.Mesh(new THREE.CircleGeometry(2.5, 20), MAT.pond);
-      foam.rotation.x = -Math.PI / 2;
-      foam.position.set(-22, 0.06, -31.6);
-      foam.userData.noCast = true;
-      worldGroup.add(foam);
-      for (var ms = 0; ms < 2; ms++) {
-        var mistMat = new THREE.SpriteMaterial({
-          map: MAT.glowTex, color: 0xdff2ff, transparent: true, opacity: 0.32, depthWrite: false
-        });
-        var mist = new THREE.Sprite(mistMat);
-        mist.position.set(-22 + rand(-1.2, 1.2), 0.8, -32.6 + rand(-0.6, 0.6));
-        mist.scale.set(3.4, 2.2, 1);
-        worldGroup.add(mist);
-        mistSprites.push({ sprite: mist, phase: rand(0, 9) });
-      }
-      landmarkSpot(-22, -35, 2.6);
+    if (loc.id === "hall") {
+      // главная клетка зала: фиолетовая обезьяна за решёткой
+      makeCage(17, 15, Math.atan2(-17, -15), true, 0x7b2ff2);
+      var hallLight = new THREE.PointLight(0xdfeaf5, 1.0, 18, 1);
+      hallLight.position.set(17, 4.4, 15);
+      hallLight.visible = qualityHigh;
+      worldGroup.add(hallLight);
+      fxLights.push(hallLight);
+      // штабель ящиков рядом
+      [[13.4, 18.2], [14.4, 18.6], [13.9, 18.3]].forEach(function (cp, ci3) {
+        var crate = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.1, 1.1), MAT.crate);
+        crate.position.set(cp[0], ci3 === 2 ? 1.65 : 0.55, cp[1]);
+        crate.rotation.y = 0.3 + ci3 * 0.15;
+        worldGroup.add(crate);
+      });
+      landmarkSpot(13.9, 18.4, 1.2);
     }
-    if (loc.id === "cave") {
-      // гигантский кристалл — ориентир пещеры
-      var giant = new THREE.Group();
-      var gCols = [0x53e9ff, 0xb388ff, 0xff8fb2, 0x53e9ff, 0xb388ff];
-      for (var gi2 = 0; gi2 < 5; gi2++) {
-        var gc = new THREE.Mesh(new THREE.ConeGeometry(rand(0.5, 0.8), rand(3, 4.8), 6),
-          new THREE.MeshBasicMaterial({ color: gCols[gi2] }));
-        gc.position.set(rand(-1.1, 1.1), rand(1.6, 2.2), rand(-1.1, 1.1));
-        gc.rotation.set(rand(-0.22, 0.22), rand(0, 3), rand(-0.22, 0.22));
-        gc.userData.noCast = true;
-        giant.add(gc);
-      }
-      var gBase = new THREE.Mesh(new THREE.DodecahedronGeometry(1.3, 0), MAT.rockDark);
-      gBase.position.y = 0.5;
-      giant.add(gBase);
-      var gGlow = new THREE.Sprite(new THREE.SpriteMaterial({
-        map: MAT.glowTex, color: 0x53e9ff, transparent: true, opacity: 0.4,
+    if (loc.id === "forest") {
+      // сторожевая башня с тёплым светом в окне
+      var tower = new THREE.Group();
+      [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (lp) {
+        var leg = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.13, 5.6, 7), MAT.bark);
+        leg.position.set(lp[0] * 0.95, 2.7, lp[1] * 0.95);
+        leg.rotation.z = -lp[0] * 0.1;
+        leg.rotation.x = lp[1] * 0.1;
+        tower.add(leg);
+      });
+      [1.8, 3.5].forEach(function (by3) {
+        var ring1 = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.12, 0.12), MAT.bark);
+        ring1.position.set(0, by3, 1.02);
+        tower.add(ring1);
+        var ring2 = ring1.clone();
+        ring2.position.z = -1.02;
+        tower.add(ring2);
+        var ring3 = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 2.1), MAT.bark);
+        ring3.position.set(1.02, by3, 0);
+        tower.add(ring3);
+        var ring4 = ring3.clone();
+        ring4.position.x = -1.02;
+        tower.add(ring4);
+      });
+      var platform = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.18, 2.6), MAT.crate);
+      platform.position.y = 5.35;
+      tower.add(platform);
+      var cabin = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.7, 1.9), MAT.bark);
+      cabin.position.y = 6.3;
+      tower.add(cabin);
+      var winMat = new THREE.MeshBasicMaterial({ color: 0xffc478 });
+      var winF = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.65), winMat);
+      winF.position.set(0, 6.35, 0.96);
+      winF.userData.noCast = true;
+      tower.add(winF);
+      var winS = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.55), winMat);
+      winS.position.set(0.96, 6.35, 0);
+      winS.rotation.y = Math.PI / 2;
+      winS.userData.noCast = true;
+      tower.add(winS);
+      var roof = new THREE.Mesh(new THREE.ConeGeometry(1.95, 1.05, 4), MAT.rockDark);
+      roof.position.y = 7.65;
+      roof.rotation.y = Math.PI / 4;
+      tower.add(roof);
+      var towerGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: MAT.glowTex, color: 0xffb45e, transparent: true, opacity: 0.38,
         depthWrite: false, blending: THREE.AdditiveBlending
       }));
-      gGlow.scale.set(8, 8, 1);
-      gGlow.position.y = 2.2;
-      giant.add(gGlow);
-      var gLight = new THREE.PointLight(0x53e9ff, 1.0, 14, 1);
-      gLight.position.y = 2.6;
-      gLight.visible = qualityHigh;
-      giant.add(gLight);
-      fxLights.push(gLight);
-      giant.position.set(15, 0, -17);
-      worldGroup.add(giant);
-      landmarkSpot(15, -17, 1.8);
+      towerGlow.scale.set(4.2, 4.2, 1);
+      towerGlow.position.set(0, 6.3, 1.5);
+      tower.add(towerGlow);
+      var towerLight = new THREE.PointLight(0xffb45e, 1.0, 17, 1);
+      towerLight.position.set(0, 6.2, 1.8);
+      towerLight.visible = qualityHigh;
+      tower.add(towerLight);
+      fxLights.push(towerLight);
+      tower.position.set(14, 0, -14);
+      tower.rotation.y = Math.atan2(-14, 14);
+      worldGroup.add(tower);
+      landmarkSpot(14, -14, 2.1);
+
+      // вход в пещеру: скальная арка с тёплым светом внутри
+      var entrance = new THREE.Group();
+      [-1.9, 1.9].forEach(function (rx) {
+        var rockSide = new THREE.Mesh(new THREE.DodecahedronGeometry(rand(1.9, 2.3), 0), MAT.rockDark);
+        rockSide.position.set(rx, 1.4, 0);
+        rockSide.scale.y = 1.25;
+        entrance.add(rockSide);
+      });
+      var archTop = new THREE.Mesh(new THREE.BoxGeometry(5.6, 1.3, 2.2), MAT.rockDark);
+      archTop.position.set(0, 3.6, 0);
+      archTop.rotation.z = 0.06;
+      entrance.add(archTop);
+      var holeDark = new THREE.Mesh(new THREE.PlaneGeometry(2.9, 3.1),
+        new THREE.MeshBasicMaterial({ color: 0x020304 }));
+      holeDark.position.set(0, 1.55, -0.9);
+      holeDark.userData.noCast = true;
+      entrance.add(holeDark);
+      var entGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: MAT.glowTex, color: 0xff9a4d, transparent: true, opacity: 0.34,
+        depthWrite: false, blending: THREE.AdditiveBlending
+      }));
+      entGlow.scale.set(4.4, 3.2, 1);
+      entGlow.position.set(0, 1.8, 0.4);
+      entrance.add(entGlow);
+      var entLight = new THREE.PointLight(0xff9a4d, 0.75, 11, 1);
+      entLight.position.set(0, 1.8, 1.2);
+      entLight.visible = qualityHigh;
+      entrance.add(entLight);
+      fxLights.push(entLight);
+      entrance.position.set(-20, 0, -16);
+      entrance.rotation.y = Math.atan2(20, 16);
+      worldGroup.add(entrance);
+      landmarkSpot(-20, -16, 2.8);
+
+      // кольцо тёмных сосен за границей мира
+      for (var pr2 = 0; pr2 < 26; pr2++) {
+        var pa = (pr2 / 26) * Math.PI * 2 + rand(-0.08, 0.08);
+        var pd2 = rand(43, 55);
+        var ph3 = rand(9, 16);
+        var pineOut = new THREE.Mesh(new THREE.ConeGeometry(rand(2.4, 3.6), ph3, 8), MAT.leafC);
+        pineOut.position.set(Math.cos(pa) * pd2, ph3 / 2 - 1.5, Math.sin(pa) * pd2);
+        pineOut.userData.noCast = true;
+        pineOut.userData.noShadow = true;
+        worldGroup.add(pineOut);
+      }
+    }
+    if (loc.id === "corridor") {
+      // стена с неоновым граффити RUN и красной подсветкой
+      var runWallG = new THREE.Group();
+      var runPanel = new THREE.Mesh(new THREE.BoxGeometry(8.5, 4.2, 0.7), MAT.wall.corridor);
+      runPanel.position.y = 2.1;
+      runWallG.add(runPanel);
+      var runGraf = new THREE.Mesh(new THREE.PlaneGeometry(7.6, 2.4),
+        new THREE.MeshBasicMaterial({ map: MAT.graffitiRun, transparent: true }));
+      runGraf.position.set(0, 2.2, 0.37);
+      runGraf.userData.noCast = true;
+      runWallG.add(runGraf);
+      var runGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: MAT.glowTex, color: 0xff3524, transparent: true, opacity: 0.4,
+        depthWrite: false, blending: THREE.AdditiveBlending
+      }));
+      runGlow.scale.set(9, 4.2, 1);
+      runGlow.position.set(0, 2.1, 1.1);
+      runWallG.add(runGlow);
+      var runLight = new THREE.PointLight(0xff2a18, 1.15, 15, 1);
+      runLight.position.set(0, 2.4, 1.6);
+      runLight.visible = qualityHigh;
+      runWallG.add(runLight);
+      fxLights.push(runLight);
+      runWallG.position.set(15, 0, -17);
+      runWallG.rotation.y = Math.atan2(-15, 17);
+      worldGroup.add(runWallG);
+      landmarkSpot(15, -17, 2.6);
     }
 
     // лучи света по локациям
-    if (loc.id === "cave") {
-      makeLightShaft(15, -17, 9.5, 9, 1.7, 0x9feaff, 0.16, 0.20);
-      makeLightShaft(-2, 3, 10, 10, 2.2, 0xbfe9ff, -0.1, 0.13);
-      makeLightShaft(-16, 12, 10, 10, 1.8, 0xc9a8ff, 0.12, 0.15);
-    } else if (loc.id === "ruins") {
-      makeLightShaft(13, 11, 11, 11, 2.0, 0xffc98a, 0.32, 0.15);
-      makeLightShaft(-12, -10, 11, 11, 2.4, 0xffb877, 0.28, 0.12);
-    } else if (loc.id === "jungle") {
-      makeLightShaft(6, -6, 10, 10, 2.0, 0xeaffd0, 0.3, 0.11);
-      makeLightShaft(-14, 12, 10, 10, 1.7, 0xd8ffc8, 0.36, 0.10);
-    } else if (loc.id === "volcano") {
-      makeLightShaft(24, -24, 12, 12, 2.6, 0xff9a4d, 0.2, 0.10);
+    if (loc.id === "corridor") {
+      makeLightShaft(15, -17, 9.5, 9, 1.8, 0xff7a68, 0.16, 0.16);
+      makeLightShaft(-2, 3, 10, 10, 2.2, 0xd8e4ee, -0.1, 0.10);
+      makeLightShaft(-16, 12, 10, 10, 1.8, 0xff6a5e, 0.12, 0.13);
+    } else if (loc.id === "hall") {
+      makeLightShaft(13, 11, 11, 11, 2.0, 0xdfeaf5, 0.18, 0.12);
+      makeLightShaft(-12, -10, 11, 11, 2.4, 0xd8e4ee, 0.14, 0.10);
+    } else if (loc.id === "forest") {
+      makeLightShaft(6, -6, 10, 10, 2.0, 0xcfe0ff, 0.3, 0.12);
+      makeLightShaft(-14, 12, 10, 10, 1.7, 0xbcd4f5, 0.36, 0.10);
+      makeLightShaft(-19, -14, 9, 9, 1.6, 0xffd9a8, 0.2, 0.14);
+    } else if (loc.id === "lab") {
+      makeLightShaft(16, -14, 10, 10, 2.4, 0x9fe8c8, 0.16, 0.12);
     }
 
     // Пучок листьев: несколько сплющенных сфер вокруг точки
@@ -1215,6 +1426,31 @@
       placedPts.push({ x: x, z: z });
     }
 
+    function makePineTree(x, z) {
+      var tree = new THREE.Group();
+      var h = rand(4.5, 7);
+      var trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.3, h * 0.45, 7), MAT.bark);
+      trunk.position.y = h * 0.22;
+      tree.add(trunk);
+      var tiers = 3 + randInt(0, 1);
+      for (var ti2 = 0; ti2 < tiers; ti2++) {
+        var tr2 = (1 - ti2 / tiers) * rand(1.5, 1.9) + 0.5;
+        var th2 = h * 0.42;
+        var cone = new THREE.Mesh(new THREE.ConeGeometry(tr2, th2, 9), MAT.leafC);
+        cone.position.y = h * 0.32 + ti2 * h * 0.22 + th2 / 2;
+        cone.rotation.y = rand(0, 3);
+        cone.userData.noShadow = true;
+        tree.add(cone);
+      }
+      tree.position.set(x, 0, z);
+      tree.rotation.y = rand(0, Math.PI * 2);
+      worldGroup.add(tree);
+      addBlobShadow(worldGroup, x + 0.5, z + 0.4, 1.6);
+      circleColliders.push({ x: x, z: z, r: 0.5 });
+      trees.push({ x: x, z: z });
+      placedPts.push({ x: x, z: z });
+    }
+
     function makeBareTree(x, z) {
       var tree = new THREE.Group();
       var h = rand(4, 5.6);
@@ -1250,12 +1486,12 @@
     }
 
     var i, spot;
-    for (i = 0; i < loc.leafy; i++) { spot = randomSpot(3.4); if (spot) makeLeafyTree(spot.x, spot.z); }
+    for (i = 0; i < loc.leafy; i++) { spot = randomSpot(3.4); if (spot) { if (loc.id === "forest") makePineTree(spot.x, spot.z); else makeLeafyTree(spot.x, spot.z); } }
     for (i = 0; i < loc.bare; i++) { spot = randomSpot(3.2); if (spot) makeBareTree(spot.x, spot.z); }
     for (i = 0; i < loc.stalag; i++) { spot = randomSpot(3.6); if (spot) makeStalagmite(spot.x, spot.z); }
 
-    // сталактиты в пещере (декор сверху, без коллизий)
-    if (loc.id === "cave") {
+    // обломки свода в коридоре (декор сверху, без коллизий)
+    if (loc.id === "corridor") {
       for (i = 0; i < 16; i++) {
         var sh = rand(3, 6);
         var stal = new THREE.Mesh(new THREE.ConeGeometry(rand(0.7, 1.4), sh, 8), MAT.rockDark);
@@ -1271,7 +1507,7 @@
       spot = randomSpot(3);
       if (!spot) continue;
       var s = rand(0.7, 1.7);
-      var rock = new THREE.Mesh(new THREE.DodecahedronGeometry(s, 0), loc.id === "cave" ? MAT.rockDark : MAT.rock);
+      var rock = new THREE.Mesh(new THREE.DodecahedronGeometry(s, 0), loc.id === "corridor" ? MAT.rockDark : MAT.rock);
       rock.position.set(spot.x, s * 0.42, spot.z);
       rock.rotation.set(rand(0, 3), rand(0, 3), rand(0, 3));
       rock.scale.y = 0.75;
@@ -1281,8 +1517,8 @@
     }
 
     // упавшие брёвна (можно спрятаться за ними)
-    if (loc.id === "jungle" || loc.id === "ruins") {
-      var logCount = loc.id === "jungle" ? 6 : 4;
+    if (loc.id === "forest" || loc.id === "hall") {
+      var logCount = loc.id === "forest" ? 6 : 4;
       for (i = 0; i < logCount; i++) {
         var lgLen = rand(3, 5);
         var lgSpot = null;
@@ -1351,22 +1587,34 @@
       placedPts.push(wSpot);
     }
 
-    // колонны
+    // колонны (в помещениях — массивные квадратные пилоны)
+    var indoorCols = (loc.id === "hall" || loc.id === "corridor" || loc.id === "lab");
     for (i = 0; i < loc.columns; i++) {
       spot = randomSpot(3);
       if (!spot) continue;
-      var ph = rand(1.4, 3.4);
-      var col = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.65, ph, 10), wallMat);
-      col.position.set(spot.x, ph / 2, spot.z);
-      worldGroup.add(col);
-      circleColliders.push({ x: spot.x, z: spot.z, r: 0.75 });
+      if (indoorCols) {
+        var ph2 = rand(4.6, 6.2);
+        var pil = new THREE.Mesh(new THREE.BoxGeometry(1.15, ph2, 1.15), wallMat);
+        pil.position.set(spot.x, ph2 / 2, spot.z);
+        worldGroup.add(pil);
+        var pilBase = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.5, 1.5), wallMat);
+        pilBase.position.set(spot.x, 0.25, spot.z);
+        worldGroup.add(pilBase);
+        circleColliders.push({ x: spot.x, z: spot.z, r: 0.85 });
+      } else {
+        var ph = rand(1.4, 3.4);
+        var col = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.65, ph, 10), wallMat);
+        col.position.set(spot.x, ph / 2, spot.z);
+        worldGroup.add(col);
+        circleColliders.push({ x: spot.x, z: spot.z, r: 0.75 });
+      }
       trees.push(spot);
       placedPts.push(spot);
     }
 
     // трава (качается в джунглях/руинах)
     var tuftGeo = new THREE.ConeGeometry(0.32, 0.75, 6);
-    var tuftMat = loc.id === "ruins" ? MAT.tuftDry : MAT.leafB;
+    var tuftMat = loc.id === "hall" ? MAT.tuftDry : MAT.leafB;
     for (i = 0; i < loc.tufts; i++) {
       var tuft = new THREE.Mesh(tuftGeo, tuftMat);
       tuft.position.set(rand(-33, 33), 0.34, rand(-33, 33));
@@ -1377,7 +1625,7 @@
     }
 
     // густая трава с ветром (instancing + шейдерный изгиб)
-    if (loc.id === "jungle" || loc.id === "ruins") {
+    if (loc.id === "forest") {
       var bladeGeo = new THREE.PlaneGeometry(0.11, 0.62, 1, 3);
       bladeGeo.translate(0, 0.31, 0);
       var bp = bladeGeo.attributes.position;
@@ -1406,7 +1654,7 @@
           ].join("\n")
         );
       };
-      var bladeCount = loc.id === "jungle" ? 2400 : 1400;
+      var bladeCount = 2400;
       var blades = new THREE.InstancedMesh(bladeGeo, bladeMat, bladeCount);
       var dummy = new THREE.Object3D();
       var colTmp = new THREE.Color();
@@ -1427,8 +1675,7 @@
         dummy.scale.set(bsc, bsc * rand(0.8, 1.3), bsc);
         dummy.updateMatrix();
         blades.setMatrixAt(placedBlades, dummy.matrix);
-        if (loc.id === "jungle") colTmp.setHSL(rand(0.26, 0.34), rand(0.45, 0.65), rand(0.24, 0.42));
-        else colTmp.setHSL(rand(0.11, 0.16), rand(0.35, 0.55), rand(0.3, 0.45));
+        colTmp.setHSL(rand(0.26, 0.34), rand(0.45, 0.65), rand(0.24, 0.42));
         blades.setColorAt(placedBlades, colTmp);
         placedBlades++;
       }
@@ -1451,9 +1698,31 @@
     }
 
     // граница мира
+    var indoorBorder = (loc.id === "hall" || loc.id === "corridor" || loc.id === "lab");
+    if (indoorBorder) {
+      var segLen = WORLD_HALF * 2 + 6;
+      var mkBorderWall = function (x, z, alongX) {
+        var bw = new THREE.Mesh(
+          new THREE.BoxGeometry(alongX ? segLen : 0.8, 5.2, alongX ? 0.8 : segLen), wallMat);
+        bw.position.set(x, 2.6, z);
+        worldGroup.add(bw);
+      };
+      mkBorderWall(0, -WORLD_HALF - 2.5, true);
+      mkBorderWall(0, WORLD_HALF + 2.5, true);
+      mkBorderWall(-WORLD_HALF - 2.5, 0, false);
+      mkBorderWall(WORLD_HALF + 2.5, 0, false);
+      if (loc.id === "hall") {
+        var graf = new THREE.Mesh(new THREE.PlaneGeometry(15, 4.2),
+          new THREE.MeshBasicMaterial({ map: MAT.graffitiMonkeys, transparent: true }));
+        graf.position.set(0, 2.7, -WORLD_HALF - 2.05);
+        graf.userData.noShadow = true;
+        graf.userData.noCast = true;
+        worldGroup.add(graf);
+      }
+    }
     var borderMat = MAT.border[loc.border];
     var bushGeo = new THREE.SphereGeometry(2.1, 10, 8);
-    for (var bx = -WORLD_HALF - 2; bx <= WORLD_HALF + 2; bx += 4.4) {
+    if (!indoorBorder) for (var bx = -WORLD_HALF - 2; bx <= WORLD_HALF + 2; bx += 4.4) {
       [-WORLD_HALF - 2.5, WORLD_HALF + 2.5].forEach(function (bz) {
         var bush = new THREE.Mesh(bushGeo, borderMat);
         bush.position.set(bx + rand(-0.6, 0.6), rand(1.4, 2.1), bz + rand(-0.5, 0.5));
@@ -1461,7 +1730,7 @@
         worldGroup.add(bush);
       });
     }
-    for (var bz2 = -WORLD_HALF - 2; bz2 <= WORLD_HALF + 2; bz2 += 4.4) {
+    if (!indoorBorder) for (var bz2 = -WORLD_HALF - 2; bz2 <= WORLD_HALF + 2; bz2 += 4.4) {
       [-WORLD_HALF - 2.5, WORLD_HALF + 2.5].forEach(function (bx2) {
         var bush2 = new THREE.Mesh(bushGeo, borderMat);
         bush2.position.set(bx2 + rand(-0.5, 0.5), rand(1.4, 2.1), bz2 + rand(-0.6, 0.6));
@@ -1474,8 +1743,28 @@
     buildAmbientParticles(loc);
     if (loc.butterflies) buildButterflies();
 
+    // дрейфующие клубы тумана в помещениях (объёмная атмосфера)
+    if (loc.id === "hall" || loc.id === "corridor" || loc.id === "lab") {
+      var fogColorMap = { hall: 0x9fb2c4, corridor: 0x8a4a4a, lab: 0x7fc8ae };
+      for (var fgi = 0; fgi < 10; fgi++) {
+        var fogMat = new THREE.SpriteMaterial({
+          map: MAT.glowTex, color: fogColorMap[loc.id] || 0x9fb2c4,
+          transparent: true, opacity: 0.07, depthWrite: false
+        });
+        var fogSpr = new THREE.Sprite(fogMat);
+        var fsc = rand(9, 17);
+        fogSpr.scale.set(fsc, fsc * 0.45, 1);
+        fogSpr.position.set(rand(-34, 34), rand(0.8, 3.2), rand(-34, 34));
+        worldGroup.add(fogSpr);
+        fogSprites.push({
+          sprite: fogSpr, speed: rand(0.35, 0.9) * (Math.random() < 0.5 ? 1 : -1),
+          phase: rand(0, 9), baseOp: rand(0.05, 0.09)
+        });
+      }
+    }
+
     // птицы кружат над локацией
-    if (loc.id === "jungle" || loc.id === "ruins") {
+    if (loc.id === "forest") {
       var birdMat = new THREE.MeshBasicMaterial({ color: 0x24313d, side: THREE.DoubleSide });
       for (var bi3 = 0; bi3 < 5; bi3++) {
         var birdG = new THREE.Group();
@@ -1531,71 +1820,126 @@
         st.position.set(spot.x + Math.cos(a) * 3.3, 0.18, spot.z + Math.sin(a) * 3.3);
         worldGroup.add(st);
       }
-    } else if (loc.decor === "torch") {
-      var placedDeco = [];
-      for (i = 0; i < 6; i++) {
-        spot = findSpot(5, 7, placedDeco);
-        placedDeco.push(spot);
-        var pole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.1, 1.9, 7), MAT.bark);
-        pole.position.set(spot.x, 0.95, spot.z);
-        worldGroup.add(pole);
-        var flame = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.62, 8), MAT.flameOuter);
-        flame.position.set(spot.x, 2.2, spot.z);
-        flame.userData.noCast = true;
-        worldGroup.add(flame);
-        var flameIn = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.4, 8), MAT.flameInner);
-        flameIn.position.set(spot.x, 2.14, spot.z);
-        flameIn.userData.noCast = true;
-        worldGroup.add(flameIn);
-        var light = new THREE.PointLight(0xff9040, 1.0, 11, 1);
-        light.position.set(spot.x, 2.3, spot.z);
-        light.visible = qualityHigh;
-        worldGroup.add(light);
-        fxLights.push(light);
-        flames.push({ outer: flame, inner: flameIn, light: light, phase: rand(0, 9) });
-        circleColliders.push({ x: spot.x, z: spot.z, r: 0.3 });
+    } else if (loc.decor === "lights") {
+      // потолочные панели света с отражениями на мокром бетоне
+      var panelSpots = [];
+      var gridVals = [-21, -7, 7, 21];
+      for (var gx2 = 0; gx2 < 4; gx2++) for (var gz2 = 0; gz2 < 4; gz2++) {
+        if (Math.random() < 0.62) panelSpots.push({ x: gridVals[gx2] + rand(-1.5, 1.5), z: gridVals[gz2] + rand(-1.5, 1.5) });
       }
-    } else if (loc.decor === "crystal") {
-      var placedCr = [];
-      var lightCount = 0;
-      for (i = 0; i < 10; i++) {
-        spot = findSpot(4, 6.5, placedCr);
-        placedCr.push(spot);
-        var n = randInt(3, 5);
-        var matC = MAT.crystal[i % 3];
-        for (var cj = 0; cj < n; cj++) {
-          var ch = rand(0.8, 2.1);
-          var crystal = new THREE.Mesh(new THREE.ConeGeometry(rand(0.16, 0.34), ch, 6), matC);
-          crystal.position.set(spot.x + rand(-0.6, 0.6), ch / 2, spot.z + rand(-0.6, 0.6));
-          crystal.rotation.set(rand(-0.35, 0.35), rand(0, 3), rand(-0.35, 0.35));
-          crystal.userData.noCast = true;
-          worldGroup.add(crystal);
+      panelSpots.forEach(function (ps, pi2) {
+        var housing = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.16, 1.3), MAT.rockDark);
+        housing.position.set(ps.x, 7.7, ps.z);
+        housing.userData.noCast = true;
+        worldGroup.add(housing);
+        var diffuser = new THREE.Mesh(new THREE.BoxGeometry(3.1, 0.08, 1.05), MAT.panelLight);
+        diffuser.position.set(ps.x, 7.6, ps.z);
+        diffuser.userData.noCast = true;
+        diffuser.userData.noShadow = true;
+        worldGroup.add(diffuser);
+        var pGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+          map: MAT.glowTex, color: 0xdfeaf5, transparent: true, opacity: 0.30,
+          depthWrite: false, blending: THREE.AdditiveBlending
+        }));
+        pGlow.scale.set(5.2, 2.2, 1);
+        pGlow.position.set(ps.x, 7.2, ps.z);
+        worldGroup.add(pGlow);
+        var streak = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 9),
+          new THREE.MeshBasicMaterial({
+            map: MAT.glowTex, color: 0xbfd4e8, transparent: true, opacity: 0.13,
+            blending: THREE.AdditiveBlending, depthWrite: false
+          }));
+        streak.rotation.x = -Math.PI / 2;
+        streak.position.set(ps.x, 0.03, ps.z);
+        streak.userData.noCast = true;
+        streak.userData.noShadow = true;
+        worldGroup.add(streak);
+        if (pi2 % 3 === 0) {
+          var pl2 = new THREE.PointLight(0xdfeaf5, 0.95, 19, 1);
+          pl2.position.set(ps.x, 7.0, ps.z);
+          pl2.visible = qualityHigh;
+          worldGroup.add(pl2);
+          fxLights.push(pl2);
         }
-        var base = new THREE.Mesh(new THREE.DodecahedronGeometry(0.55, 0), MAT.rockDark);
-        base.position.set(spot.x, 0.25, spot.z);
-        worldGroup.add(base);
-        circleColliders.push({ x: spot.x, z: spot.z, r: 0.7 });
-        if (lightCount < 3) {
-          var cl = new THREE.PointLight([0x53e9ff, 0xb388ff, 0xff8fb2][i % 3], 0.8, 10, 1);
-          cl.position.set(spot.x, 1.4, spot.z);
-          cl.visible = qualityHigh;
-          worldGroup.add(cl);
-          fxLights.push(cl);
-          lightCount++;
+      });
+      // ящики и бочки
+      var placedCrates = [];
+      for (i = 0; i < 4; i++) {
+        spot = findSpot(4.5, 6, placedCrates);
+        placedCrates.push(spot);
+        var stackN = randInt(1, 3);
+        for (var cs = 0; cs < stackN; cs++) {
+          var crate2 = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.1, 1.1), MAT.crate);
+          crate2.position.set(spot.x + rand(-0.15, 0.15), 0.55 + cs * 1.1, spot.z + rand(-0.15, 0.15));
+          crate2.rotation.y = rand(-0.2, 0.2);
+          worldGroup.add(crate2);
+        }
+        circleColliders.push({ x: spot.x, z: spot.z, r: 1.0 });
+      }
+      for (i = 0; i < 3; i++) {
+        spot = findSpot(3, 5, placedCrates);
+        placedCrates.push(spot);
+        var barrel2 = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 1.05, 12), MAT.barrel);
+        barrel2.position.set(spot.x, 0.53, spot.z);
+        worldGroup.add(barrel2);
+        circleColliders.push({ x: spot.x, z: spot.z, r: 0.55 });
+      }
+    } else if (loc.decor === "redlight") {
+      // аварийные красные лампы с пятнами света на мокром полу
+      var placedRed = [];
+      var redLightCount = 0;
+      for (i = 0; i < 9; i++) {
+        spot = findSpot(4, 6.5, placedRed);
+        placedRed.push(spot);
+        var ry = rand(2.6, 3.4);
+        var fyaw = rand(0, Math.PI * 2);
+        var fixture = new THREE.Group();
+        var fbox = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.16, 0.16), MAT.redLamp);
+        fbox.userData.noCast = true;
+        fixture.add(fbox);
+        var fGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+          map: MAT.glowTex, color: 0xff3524, transparent: true, opacity: 0.5,
+          depthWrite: false, blending: THREE.AdditiveBlending
+        }));
+        fGlow.scale.set(2.6, 2.6, 1);
+        fixture.add(fGlow);
+        fixture.position.set(spot.x, ry, spot.z);
+        fixture.rotation.y = fyaw;
+        worldGroup.add(fixture);
+        var rstreak = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 6),
+          new THREE.MeshBasicMaterial({
+            map: MAT.glowTex, color: 0xff4030, transparent: true, opacity: 0.12,
+            blending: THREE.AdditiveBlending, depthWrite: false
+          }));
+        rstreak.rotation.x = -Math.PI / 2;
+        rstreak.rotation.z = -fyaw;
+        rstreak.position.set(spot.x, 0.03, spot.z);
+        rstreak.userData.noCast = true;
+        rstreak.userData.noShadow = true;
+        worldGroup.add(rstreak);
+        if (redLightCount < 3) {
+          var rl2 = new THREE.PointLight(0xff2a18, 0.9, 12, 1);
+          rl2.position.set(spot.x, ry, spot.z);
+          rl2.visible = qualityHigh;
+          worldGroup.add(rl2);
+          fxLights.push(rl2);
+          redLightCount++;
         }
       }
     } else if (loc.decor === "lava") {
       var placedLv = [];
+      var poolMatUse = loc.id === "lab" ? MAT.toxicPool : MAT.lavaPool;
+      var poolInnerUse = loc.id === "lab" ? MAT.toxicInner : MAT.lavaInner;
       for (i = 0; i < 4; i++) {
         spot = findSpot(6, 9, placedLv);
         placedLv.push(spot);
         var r = rand(2.1, 3.2);
-        var pool = new THREE.Mesh(new THREE.CircleGeometry(r, 22), MAT.lavaPool);
+        var pool = new THREE.Mesh(new THREE.CircleGeometry(r, 22), poolMatUse);
         pool.rotation.x = -Math.PI / 2;
         pool.position.set(spot.x, 0.045, spot.z);
         pool.userData.noCast = true;
         worldGroup.add(pool);
-        var poolIn = new THREE.Mesh(new THREE.CircleGeometry(r * 0.55, 18), MAT.lavaInner);
+        var poolIn = new THREE.Mesh(new THREE.CircleGeometry(r * 0.55, 18), poolInnerUse);
         poolIn.rotation.x = -Math.PI / 2;
         poolIn.position.set(spot.x, 0.06, spot.z);
         poolIn.userData.noCast = true;
@@ -1608,7 +1952,7 @@
           worldGroup.add(rk);
         }
         if (i < 2) {
-          var ll = new THREE.PointLight(0xff5500, 0.95, 13, 1);
+          var ll = new THREE.PointLight(loc.id === "lab" ? 0x2bff9d : 0xff5500, 0.95, 13, 1);
           ll.position.set(spot.x, 1.2, spot.z);
           ll.visible = qualityHigh;
           worldGroup.add(ll);
@@ -1647,7 +1991,7 @@
     for (var i = 0; i < ambientSpeeds.length; i++) {
       var sp = ambientSpeeds[i];
       if (ambientMode === "fall") {
-        arr[i * 3 + 1] -= sp * dt * (curLoc().id === "volcano" ? 2.2 : 0.55);
+        arr[i * 3 + 1] -= sp * dt * (curLoc().id === "lab" ? 2.2 : 0.55);
         arr[i * 3] += Math.sin(time * 0.9 + i) * dt * 0.5;
         if (arr[i * 3 + 1] < 0.1) {
           arr[i * 3] = rand(-33, 33);
@@ -1777,9 +2121,9 @@
   }
 
   var MONSTER_TYPES = {
-    gorilla: { scale: [0.98, 1.14], speedMul: 1.0, detect: 17, tints: [0x3a2f2a, 0x453630], eye: 0xff2a1a, armLen: 1.5, armR: [0.11, 0.16], earR: 0.15, horn: 0.3, spikes: 3 },
-    runner: { scale: [0.66, 0.78], speedMul: 1.38, detect: 20, tints: [0x5a6b46, 0x6b5a3a], eye: 0xffaa00, armLen: 1.78, armR: [0.09, 0.12], earR: 0.21, horn: 0.18, spikes: 0 },
-    boss: { scale: [1.5, 1.6], speedMul: 0.92, detect: 19, tints: [0x241d20], eye: 0xff3355, armLen: 1.95, armR: [0.17, 0.23], earR: 0.17, horn: 0.52, spikes: 4 }
+    gorilla: { scale: [0.98, 1.14], speedMul: 1.0, detect: 17, tints: [0x7b2ff2, 0x8b3ff5], eye: 0xffb84d, armLen: 1.5, armR: [0.11, 0.16], earR: 0.15, horn: 0.3, spikes: 3 },
+    runner: { scale: [0.66, 0.78], speedMul: 1.38, detect: 20, tints: [0xd92b2b, 0xb81f1f], eye: 0xffd23f, armLen: 1.78, armR: [0.09, 0.12], earR: 0.21, horn: 0.18, spikes: 0 },
+    boss: { scale: [1.5, 1.6], speedMul: 0.92, detect: 19, tints: [0x23232b], eye: 0xffffff, armLen: 1.95, armR: [0.17, 0.23], earR: 0.17, horn: 0.52, spikes: 4 }
   };
 
   function makeMonsterMesh(tint, typeKey) {
@@ -2474,7 +2818,7 @@
     minimapBase.width = size; minimapBase.height = size;
     var g = minimapBase.getContext("2d");
     var loc = curLoc();
-    g.fillStyle = loc.id === "cave" ? "#141a24" : loc.id === "volcano" ? "#331f18" : loc.id === "ruins" ? "#4d3d24" : "#1d4d24";
+    g.fillStyle = loc.id === "corridor" ? "#141114" : loc.id === "lab" ? "#0e2a22" : loc.id === "hall" ? "#23282e" : "#14261a";
     g.fillRect(0, 0, size, size);
     var i;
     for (i = 0; i < 160; i++) {
@@ -2483,7 +2827,7 @@
       g.arc(rand(0, size), rand(0, size), rand(4, 14), 0, Math.PI * 2);
       g.fill();
     }
-    g.fillStyle = loc.id === "cave" ? "#5a7a8c" : "#397a35";
+    g.fillStyle = loc.id === "corridor" ? "#7a4a52" : loc.id === "hall" ? "#5a646e" : loc.id === "lab" ? "#3d7a63" : "#2d5a3a";
     trees.forEach(function (t) {
       var p = mmXY(t.x, t.z, size);
       g.beginPath(); g.arc(p.x, p.y, 2.4, 0, Math.PI * 2); g.fill();
@@ -3170,12 +3514,21 @@
     // дым вулкана поднимается и рассеивается
     smokePuffs.forEach(function (sp) {
       var cyc = (time * 0.13 + sp.phase * 0.17) % 1;
-      sp.sprite.position.y = 13 + cyc * 9;
-      sp.sprite.position.x += dt * 0.6;
-      if (sp.sprite.position.x > 36) sp.sprite.position.x = 27;
+      sp.sprite.position.set(sp.bx + cyc * 2.2, sp.by + cyc * 6.5, sp.bz + cyc * 0.8);
       var ss = sp.baseScale * (0.6 + cyc * 1.15);
       sp.sprite.scale.set(ss, ss, 1);
-      sp.sprite.material.opacity = 0.34 * (1 - cyc);
+      sp.sprite.material.opacity = (sp.maxOp || 0.34) * (1 - cyc);
+    });
+    // клеточные обезьяны иногда оглядываются
+    cagedHeads.forEach(function (ch) {
+      ch.head.rotation.y = Math.sin(time * 0.45 + ch.phase) * 0.32;
+      if (ch.jaw) ch.jaw.rotation.x = 0.06 + (Math.sin(time * 0.8 + ch.phase * 2) > 0.75 ? 0.22 : 0);
+    });
+    // дрейфующий объёмный туман в помещениях
+    fogSprites.forEach(function (fs2) {
+      fs2.sprite.position.x += dt * fs2.speed;
+      if (fs2.sprite.position.x > 36) fs2.sprite.position.x = -36;
+      fs2.sprite.material.opacity = fs2.baseOp * (0.75 + 0.25 * Math.sin(time * 0.4 + fs2.phase));
     });
     // лучи света мягко «дышат»
     shafts.forEach(function (sh) {

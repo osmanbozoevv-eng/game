@@ -352,35 +352,36 @@ h2 {
   content: ""; position: absolute; inset: 0;
   background: linear-gradient(115deg, rgba(255,255,255,0.22) 0%, transparent 38%);
 }
-.loc-jungle .loc-thumb {
+.loc-forest .loc-thumb {
   background:
-    linear-gradient(105deg, transparent 42%, rgba(255,250,190,0.28) 50%, transparent 58%),
-    radial-gradient(circle at 18% 92%, #1e5a26 0 20%, transparent 21%),
-    radial-gradient(circle at 38% 100%, #2e7031 0 17%, transparent 18%),
-    radial-gradient(circle at 63% 94%, #3f8f3a 0 22%, transparent 23%),
-    radial-gradient(circle at 84% 98%, #57a34a 0 16%, transparent 17%),
-    radial-gradient(ellipse at 70% 78%, rgba(120,220,255,0.55) 0 9%, transparent 12%),
-    linear-gradient(180deg, #a8d8f0 0%, #cfe8c0 48%, #79b45e 52%, #2e7031 100%);
+    radial-gradient(circle at 68% 22%, #eef4ff 0 8%, rgba(190,214,255,0.35) 16%, transparent 26%),
+    radial-gradient(circle at 30% 108%, #101c14 0 26%, transparent 27%),
+    radial-gradient(circle at 55% 112%, #0c1710 0 30%, transparent 31%),
+    radial-gradient(circle at 82% 106%, #122016 0 24%, transparent 25%),
+    radial-gradient(circle at 44% 62%, rgba(255,180,94,0.9) 0 3%, transparent 8%),
+    linear-gradient(180deg, #16283f 0%, #2a415c 55%, #101c18 56%, #060d0a 100%);
 }
-.loc-ruins .loc-thumb {
+.loc-hall .loc-thumb {
   background:
-    radial-gradient(circle at 78% 34%, #fff3b0 0 7%, #ffd23f 8% 13%, transparent 14%),
-    repeating-linear-gradient(90deg, transparent 0 26px, rgba(60,35,15,0.35) 26px 32px, transparent 32px 58px),
-    linear-gradient(180deg, #46539e 0%, #b85a78 34%, #ff9a5e 56%, #e8a558 68%, #8a5f36 69%, #5f4023 100%);
+    radial-gradient(ellipse at 30% 16%, rgba(240,248,255,0.95) 0 6%, transparent 16%),
+    radial-gradient(ellipse at 66% 20%, rgba(240,248,255,0.9) 0 5%, transparent 14%),
+    radial-gradient(ellipse at 48% 96%, rgba(160,190,220,0.35) 0 22%, transparent 40%),
+    linear-gradient(180deg, #23282e 0%, #2c3238 30%, #171b1f 55%, #0c0f12 100%);
 }
-.loc-cave .loc-thumb {
+.loc-corridor .loc-thumb {
   background:
-    radial-gradient(circle at 24% 72%, rgba(83,233,255,0.95) 0 5%, rgba(83,233,255,0.35) 12%, transparent 20%),
-    radial-gradient(circle at 66% 58%, rgba(179,136,255,0.95) 0 6%, rgba(179,136,255,0.35) 13%, transparent 21%),
-    radial-gradient(circle at 48% 84%, rgba(255,143,178,0.9) 0 4%, rgba(255,143,178,0.3) 10%, transparent 17%),
-    radial-gradient(circle at 84% 80%, rgba(83,233,255,0.8) 0 3%, transparent 9%),
-    linear-gradient(180deg, #03050c 0%, #0d1622 55%, #22303e 100%);
+    radial-gradient(circle at 16% 30%, rgba(255,60,40,0.95) 0 5%, rgba(255,42,24,0.4) 14%, transparent 26%),
+    radial-gradient(ellipse at 20% 92%, rgba(255,60,40,0.4) 0 18%, transparent 38%),
+    radial-gradient(ellipse at 84% 18%, rgba(220,230,245,0.75) 0 4%, transparent 12%),
+    linear-gradient(94deg, #120a0c 0%, #1d1013 55%, #070708 100%);
 }
-.loc-volcano .loc-thumb {
+.loc-lab .loc-thumb {
   background:
-    repeating-linear-gradient(118deg, transparent 0 13px, rgba(255,120,20,0.5) 13px 15px, transparent 15px 27px),
-    radial-gradient(ellipse at 50% 108%, #ffd23f 0 10%, #ff6a00 11% 24%, #c33d00 25% 34%, transparent 35%),
-    linear-gradient(180deg, #1c0d1c 0%, #6e2a22 52%, #3a241c 60%, #241610 100%);
+    repeating-linear-gradient(0deg, transparent 0 21px, rgba(160,220,200,0.20) 21px 23px, transparent 23px 44px),
+    repeating-linear-gradient(90deg, transparent 0 21px, rgba(160,220,200,0.20) 21px 23px, transparent 23px 44px),
+    radial-gradient(ellipse at 50% 104%, rgba(53,255,176,0.55) 0 16%, transparent 42%),
+    radial-gradient(ellipse at 24% 14%, rgba(200,240,230,0.8) 0 5%, transparent 14%),
+    linear-gradient(180deg, #0c1a16 0%, #12241e 60%, #08110d 100%);
 }
 .loc-name { font-size: 16px; font-weight: 900; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .loc-lock {
@@ -413,10 +414,10 @@ h2 {
   transform: scale(1.08);
   box-shadow: 0 0 0 3px rgba(255,210,63,0.5), 0 0 18px rgba(255,180,40,0.4), inset 0 -7px 12px rgba(0,0,0,0.35), inset 0 4px 7px rgba(255,255,255,0.25);
 }
-.skin-brown { background: radial-gradient(circle at 35% 28%, #c98a52, #8b5a2b 60%, #5f3c1a); }
-.skin-grey { background: radial-gradient(circle at 35% 28%, #c9ccce, #8a8d90 60%, #5c5f61); }
-.skin-gold { background: radial-gradient(circle at 35% 28%, #ffe066, #d9a91f 60%, #9c7408); }
-.skin-pink { background: radial-gradient(circle at 35% 28%, #ffb3cd, #d67a9a 60%, #a34a6b); }
+.skin-purple { background: radial-gradient(circle at 35% 28%, #c07dff, #8b3ff5 60%, #5b21b8); }
+.skin-red { background: radial-gradient(circle at 35% 28%, #ff7a6b, #d92b2b 60%, #8f1616); }
+.skin-blue { background: radial-gradient(circle at 35% 28%, #7ab5ff, #2b6fd9 60%, #154a99); }
+.skin-black { background: radial-gradient(circle at 35% 28%, #6a6a76, #3a3a42 60%, #1d1d22); }
 .skin-name { font-size: 14px; font-weight: 800; color: var(--text-dim); margin-left: 4px; }
 
 .seg-row { display: flex; gap: 8px; }
