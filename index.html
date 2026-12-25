@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Побег обезьянки 3D — монстры гоняются за тобой!</title>
-<meta name="description" content="3D игра от первого лица: ты — обезьянка в джунглях, собирай бананы и убегай от страшных монстров. Играется на телефоне и компьютере.">
+<meta name="description" content="3D игра от первого лица: ты — обезьянка в джунглях, собирай бананы, убегай от монстров и босса, открывай уровни и локации. Играется на телефоне и компьютере.">
 <link rel="stylesheet" href="style3d.css">
 </head>
 <body>
@@ -32,12 +32,16 @@
     <div class="hud-center">
       <div id="day-label">День 1</div>
       <div id="banana-label">Бананы: 0/6</div>
+      <div id="boss-bar" class="hidden">
+        <div id="boss-name">БОСС-ГОРИЛЛА</div>
+        <div class="boss-track"><div id="boss-fill"></div></div>
+      </div>
     </div>
 
     <div class="hud-right">
-      <div class="counter">
-        <span class="counter-name">Очки</span>
-        <span id="score-count" class="counter-val">0</span>
+      <div class="counters">
+        <div class="counter"><span class="counter-name">Кокосы</span><span id="coconut-count" class="counter-val coconut-val">3</span></div>
+        <div class="counter"><span class="counter-name">Очки</span><span id="score-count" class="counter-val">0</span></div>
       </div>
       <div class="hud-buttons">
         <button id="sound-btn" class="icon-btn" type="button" title="Звук (M)">Звук: вкл</button>
@@ -55,16 +59,17 @@
     <div id="joystick-stick"></div>
   </div>
   <div id="touch-buttons" class="hidden-touch">
+    <button id="btn-throw" type="button">Кокос</button>
     <button id="btn-jump" type="button">Прыжок</button>
     <button id="btn-sprint" type="button">Бег</button>
   </div>
   <div id="look-hint" class="hidden-touch">Веди пальцем справа, чтобы осматриваться</div>
 
-  <!-- Fallback if WebGL/CDN unavailable -->
+  <!-- Fallback if WebGL unavailable -->
   <div id="three-error" class="screen hidden">
     <div class="panel small-panel">
       <h2>Не удалось запустить 3D</h2>
-      <p>Браузер не смог создать 3D-графику (WebGL) или не загрузилась библиотека. Попробуй открыть страницу ещё раз в Safari/Chrome с интернетом.</p>
+      <p>Браузер не смог создать 3D-графику (WebGL). Попробуй открыть страницу ещё раз в Safari/Chrome с интернетом.</p>
       <a class="btn btn-primary" href="game.html">Играть в старую 2D-версию</a>
     </div>
   </div>
@@ -72,28 +77,53 @@
   <!-- Main menu -->
   <div id="menu-screen" class="screen">
     <div class="panel menu-panel">
-      <div class="game-badge">3D ДЖУНГЛИ · ПОГОНЯ</div>
+      <div class="game-badge">3D ДЖУНГЛИ · ПОГОНЯ · УРОВНИ</div>
       <h1>Побег<br>обезьянки</h1>
       <p class="menu-text">
-        Ты — маленькая обезьянка в огромных джунглях. Собирай бананы, а потом беги
-        к золотому кольцу храма. Но осторожно: по лесу бродят **страшные монстры** —
-        если монстр увидит тебя или услышит, он погонится следом. Прячься за деревьями,
-        береги силы для рывка и не дай себя поймать!
+        Ты — маленькая обезьянка. Собирай бананы и беги к золотому кольцу храма,
+        пока за тобой гоняются **монстры**. Кидай кокосы, чтобы оглушать их
+        (босса нужно 3 раза!), прячься за деревьями и открывай новые локации.
       </p>
-      <div class="controls-grid">
-        <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> — идти, <kbd>Shift</kbd> — бег</div>
-        <div>Зажать мышь и вести — осматриваться</div>
-        <div><kbd>Пробел</kbd> — прыжок</div>
-        <div><kbd>P</kbd> / <kbd>Esc</kbd> — пауза, <kbd>M</kbd> — звук</div>
-        <div>На телефоне: джойстик слева, свайп справа — обзор</div>
-        <div>Кнопки справа внизу: «Бег» и «Прыжок»</div>
+
+      <div class="section-title">Выбери локацию</div>
+      <div id="location-cards"></div>
+
+      <div class="section-title">Твоя обезьянка</div>
+      <div class="skin-row">
+        <button type="button" class="skin-btn" data-skin="0" style="background:#8b5a2b" title="Коричневая"></button>
+        <button type="button" class="skin-btn" data-skin="1" style="background:#8a8d90" title="Серая"></button>
+        <button type="button" class="skin-btn" data-skin="2" style="background:#d9a91f" title="Золотая"></button>
+        <button type="button" class="skin-btn" data-skin="3" style="background:#d67a9a" title="Розовая"></button>
+        <span id="skin-name" class="skin-name">Коричневая</span>
       </div>
+
+      <div class="section-title">Сложность</div>
+      <div class="seg-row" id="diff-row">
+        <button type="button" class="seg-btn" data-diff="0">Лёгко</button>
+        <button type="button" class="seg-btn" data-diff="1">Норм</button>
+        <button type="button" class="seg-btn" data-diff="2">Хард!</button>
+      </div>
+
+      <div class="section-title">Графика</div>
+      <div class="seg-row" id="quality-row">
+        <button type="button" class="seg-btn" data-quality="high">Красиво</button>
+        <button type="button" class="seg-btn" data-quality="low">Быстро</button>
+      </div>
+      <p class="quality-note">«Красиво» — тени и блеск, но может греть телефон. Если лагает — включи «Быстро».</p>
+
       <button id="start-btn" class="btn btn-primary btn-big" type="button">Играть</button>
       <a class="btn btn-ghost" href="game.html">Старая 2D-версия</a>
       <div id="menu-best" class="menu-best hidden"></div>
+
+      <div class="controls-grid">
+        <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> — идти, <kbd>Shift</kbd> — бег, <kbd>Пробел</kbd> — прыжок</div>
+        <div>Зажать мышь и вести — осматриваться, клик — кокос в монстра</div>
+        <div><kbd>F</kbd> — бросок кокоса, <kbd>P</kbd> — пауза, <kbd>M</kbd> — звук</div>
+        <div>На телефоне: джойстик слева, свайп справа — обзор, кнопки «Бег», «Прыжок», «Кокос»</div>
+      </div>
       <div class="tips">
-        <p><strong>Совет:</strong> если монстр близко — экран по краям станет красным, а сердце забиётся быстрее. Беги к деревьям и петляй!</p>
-        <p><strong>Совет:</strong> золотой банан лечит одно сердечко.</p>
+        <p><strong>Совет:</strong> босс перед ударом замирает и замахивается — беги в сторону! А кокосами его можно оглушить 3 раза.</p>
+        <p><strong>Совет:</strong> пройди 3 дня в локации, чтобы открыть следующую. За сердечки дают звёзды.</p>
       </div>
     </div>
   </div>
@@ -109,14 +139,26 @@
     </div>
   </div>
 
-  <!-- Level complete -->
+  <!-- Upgrade between days -->
+  <div id="upgrade-screen" class="screen hidden">
+    <div class="panel upgrade-panel">
+      <div class="game-badge">ДЕНЬ ПРОЙДЕН!</div>
+      <h2>Выбери усиление</h2>
+      <p class="upgrade-sub">Обезьянка стала сильнее. Что прокачаем к следующему дню?</p>
+      <div id="upgrade-cards"></div>
+    </div>
+  </div>
+
+  <!-- Location complete -->
   <div id="level-screen" class="screen hidden">
     <div class="panel small-panel">
-      <div class="game-badge">КОЛЬЦО ПРОЙДЕНО!</div>
-      <h2 id="level-title">День 1 пройден!</h2>
-      <p id="level-stats">Бананов собрано: 6 · Очки: 300</p>
-      <p>Впереди новый день: бананов больше, а монстров — ещё злее и быстрее…</p>
-      <button id="next-day-btn" class="btn btn-primary btn-big" type="button">Следующий день</button>
+      <div class="game-badge">ЛОКАЦИЯ ПРОЙДЕНА!</div>
+      <h2 id="level-title">Джунгли пройдены!</h2>
+      <div id="level-stars" class="big-stars">★★★</div>
+      <p id="level-stats">Бананов собрано: 18 · Очки: 900</p>
+      <p id="level-unlock">Открыта новая локация!</p>
+      <button id="loc-continue-btn" class="btn btn-primary btn-big" type="button">Бесконечный режим</button>
+      <button id="loc-menu-btn" class="btn btn-ghost" type="button">К выбору локации</button>
     </div>
   </div>
 
