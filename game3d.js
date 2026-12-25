@@ -8,7 +8,8 @@
   var el = {};
   ["hud", "hp-fill", "hp-text", "energy-fill", "energy-text", "objective",
    "day-label", "banana-label", "boss-bar", "boss-fill", "coconut-count", "score-count",
-   "minimap", "sound-btn", "pause-btn", "danger-vignette", "damage-flash", "crosshair", "toast",
+   "minimap", "sound-btn", "pause-btn", "danger-vignette", "damage-flash", "grain", "damage-dir",
+   "hitmarker", "letterbox-top", "letterbox-bottom", "boss-intro", "crosshair", "toast",
    "joystick", "joystick-stick", "touch-buttons", "btn-sprint", "btn-jump", "btn-throw", "look-hint",
    "three-error", "menu-screen", "start-btn", "menu-best", "location-cards", "skin-name",
    "skin-0", "skin-1", "skin-2", "skin-3", "diff-0", "diff-1", "diff-2", "quality-high", "quality-low",
@@ -190,12 +191,103 @@
       tone(82, 0.55, "sawtooth", 0.24, 0, 40); tone(118, 0.4, "square", 0.12, 0.05, 58);
       noiseS(0.5, 0.2, 0, 260);
     },
+    // рык с позицией: громкость и панорама зависят от того, где монстр
+    roarAt: function (m) {
+      if (!audioCtx || muted || !m) { sfx.roar(); return; }
+      try {
+        var dx = m.x - player.x, dz = m.z - player.z;
+        var d = Math.sqrt(dx * dx + dz * dz) || 1;
+        var ax = dx / d, az = dz / d;
+        var sinY = Math.sin(player.yaw), cosY = Math.cos(player.yaw);
+        var right = ax * cosY + az * -sinY;
+        var pan = clamp(right, -1, 1) * 0.85;
+        var vol = clamp(1 - d / 32, 0.15, 1) * 0.34;
+        var t = audioCtx.currentTime;
+        var g = audioCtx.createGain();
+        g.gain.setValueAtTime(vol, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.6);
+        var out = g;
+        if (audioCtx.createStereoPanner) {
+          var pn = audioCtx.createStereoPanner();
+          pn.pan.value = pan;
+          g.connect(pn);
+          out = pn;
+        }
+        out.connect(audioCtx.destination);
+        var o1 = audioCtx.createOscillator();
+        o1.type = "sawtooth";
+        o1.frequency.setValueAtTime(84, t);
+        o1.frequency.exponentialRampToValueAtTime(38, t + 0.55);
+        o1.connect(g); o1.start(t); o1.stop(t + 0.6);
+        var o2 = audioCtx.createOscillator();
+        o2.type = "square";
+        o2.frequency.setValueAtTime(121, t + 0.04);
+        o2.frequency.exponentialRampToValueAtTime(55, t + 0.5);
+        var g2 = audioCtx.createGain();
+        g2.gain.value = 0.45;
+        o2.connect(g2); g2.connect(g);
+        o2.start(t + 0.04); o2.stop(t + 0.55);
+        if (noiseBuf) {
+          var ns = audioCtx.createBufferSource();
+          ns.buffer = noiseBuf;
+          var nf = audioCtx.createBiquadFilter();
+          nf.type = "bandpass"; nf.frequency.value = 240;
+          ns.connect(nf); nf.connect(g);
+          ns.start(t); ns.stop(t + 0.55);
+        }
+      } catch (e) { sfx.roar(); }
+    },
     sting: function () { tone(920, 0.32, "sawtooth", 0.1, 0, 280); },
     slam: function () { tone(58, 0.3, "sine", 0.5, 0, 30); noiseS(0.25, 0.25, 0, 200); },
     hurt: function () { tone(150, 0.22, "sawtooth", 0.2, 0, 65); noiseS(0.16, 0.16, 0, 380); },
     win: function () { [523, 659, 784, 1046, 1318].forEach(function (f, i) { tone(f, 0.24, "triangle", 0.15, i * 0.11); }); },
     gameover: function () { [392, 330, 262, 185].forEach(function (f, i) { tone(f, 0.36, "triangle", 0.16, i * 0.2); }); }
   };
+
+  // ---------------- Фоновая атмосфера локаций ----------------
+  var ambNodes = null, ambT = 0, ambId = "";
+  function startAmbience(locId) {
+    if (!audioCtx || !noiseBuf) return;
+    ambId = locId;
+    ambT = 0.5;
+    if (ambNodes) {
+      try { ambNodes.src.stop(); } catch (e) {}
+      try { ambNodes.gain.disconnect(); } catch (e) {}
+      ambNodes = null;
+    }
+    var src = audioCtx.createBufferSource();
+    src.buffer = noiseBuf;
+    src.loop = true;
+    var filter = audioCtx.createBiquadFilter();
+    filter.type = "lowpass";
+    var cfg = { jungle: [750, 0.05], ruins: [420, 0.045], cave: [260, 0.03], volcano: [150, 0.11] }[locId] || [500, 0.05];
+    filter.frequency.value = cfg[0];
+    var g = audioCtx.createGain();
+    g.gain.value = muted ? 0 : cfg[1];
+    src.connect(filter); filter.connect(g); g.connect(audioCtx.destination);
+    src.start();
+    ambNodes = { src: src, gain: g, filter: filter, baseVol: cfg[1] };
+  }
+  function updateAmbience(dt, time) {
+    if (!ambNodes) return;
+    ambNodes.gain.gain.value = muted ? 0 : ambNodes.baseVol;
+    ambT -= dt;
+    if (ambT > 0) return;
+    if (ambId === "jungle" || ambId === "ruins") {
+      ambT = rand(1.6, 4.2);
+      var f0 = rand(1800, 3400);
+      for (var ci3 = 0; ci3 < 3; ci3++) tone(f0 * (1 + ci3 * 0.18), 0.07, "sine", 0.035, ci3 * 0.09, f0 * 1.25);
+    } else if (ambId === "cave") {
+      ambT = rand(0.9, 2.4);
+      tone(rand(700, 1100), 0.12, "sine", 0.05, 0, 240);
+      tone(rand(1400, 2000), 0.2, "sine", 0.012, 0.28, 900);
+    } else if (ambId === "volcano") {
+      ambT = rand(1.2, 2.6);
+      noiseS(0.5, 0.05, 0, 120);
+    } else {
+      ambT = 1;
+    }
+  }
 
   // ---------------- Константы и состояние ----------------
   var WORLD_HALF = 34;
@@ -213,7 +305,8 @@
     yaw: 0, pitch: 0, vy: 0, jumpY: 0, grounded: true,
     hearts: 3, maxHearts: 3, stamina: 100, exhausted: false, staminaDelay: 0,
     ammo: 3, maxAmmo: 15, throwCd: 0,
-    invulnT: 0, bobPhase: 0, lastStep: 0, moving: false, sprinting: false
+    invulnT: 0, bobPhase: 0, lastStep: 0, moving: false, sprinting: false,
+    throwT: 0, landT: 0, landAmt: 0, tiltSm: 0
   };
 
   var circleColliders = [];
@@ -227,7 +320,12 @@
   var tufts = [], flames = [], lavaPools = [], butterflies = [], fxLights = [];
   var exitObj = null, exitActive = false;
   var levelBananaTotal = 0, levelBananaGot = 0;
-  var shake = 0, damageFlash = 0, dangerLevel = 0;
+  var shake = 0, damageFlash = 0, dangerLevel = 0, damageDirT = 0;
+  var hitStopT = 0;
+  var bossIntroShown = false, bossIntroTimer = null;
+  var windUniform = { value: 0 };
+  var perfStep = 0, perfAccum = 0, perfFrames = 0, perfToastShown = false;
+  var smokePuffs = [], mistSprites = [], birds = [], flyers = [];
   var heartbeatT = 0, lastChaseToast = -10, lastBossToast = -10;
   var clouds = [];
   var bossAlive = null;
@@ -252,7 +350,7 @@
   }
 
   function groundTexture(kind) {
-    return makeCanvasTexture(256, function (g, s) {
+    return makeCanvasTexture(512, function (g, s) {
       var palettes = {
         grass: ["#4c7f36", "#426e2f", "#578c3f", "#5d9a45", "#3a6629"],
         sand: ["#c2a15c", "#b08d4c", "#d1b06a", "#a98444", "#cbb276"],
@@ -261,78 +359,228 @@
       };
       var pal = palettes[kind] || palettes.grass;
       g.fillStyle = pal[0]; g.fillRect(0, 0, s, s);
-      for (var i = 0; i < 250; i++) {
+      for (var i = 0; i < 500; i++) {
         g.fillStyle = pal[randInt(0, pal.length - 1)];
         g.beginPath();
-        g.ellipse(rand(0, s), rand(0, s), rand(6, 26), rand(4, 14), rand(0, 3), 0, Math.PI * 2);
+        g.ellipse(rand(0, s), rand(0, s), rand(8, 44), rand(5, 22), rand(0, 3), 0, Math.PI * 2);
         g.fill();
       }
+      // мелкие камешки и зерно земли
+      for (var p = 0; p < 2600; p++) {
+        g.fillStyle = "rgba(0,0,0," + rand(0.05, 0.16) + ")";
+        g.fillRect(rand(0, s), rand(0, s), rand(1, 3.5), rand(1, 3.5));
+      }
+      for (var p2 = 0; p2 < 1200; p2++) {
+        g.fillStyle = "rgba(255,255,255," + rand(0.03, 0.09) + ")";
+        g.fillRect(rand(0, s), rand(0, s), rand(1, 2.5), rand(1, 2.5));
+      }
       if (kind === "grass") {
-        g.lineWidth = 1.6; g.lineCap = "round";
-        for (var j = 0; j < 420; j++) {
+        g.lineWidth = 2; g.lineCap = "round";
+        for (var j = 0; j < 1600; j++) {
           var x = rand(0, s), y = rand(0, s);
-          g.strokeStyle = ["#6db355", "#7fc267", "#54863c"][randInt(0, 2)];
-          g.beginPath(); g.moveTo(x, y); g.lineTo(x + rand(-3, 3), y - rand(3, 8)); g.stroke();
+          g.strokeStyle = ["#6db355", "#7fc267", "#54863c", "#8fd07a"][randInt(0, 3)];
+          g.beginPath(); g.moveTo(x, y); g.lineTo(x + rand(-4, 4), y - rand(4, 11)); g.stroke();
+        }
+        for (var t = 0; t < 26; t++) {
+          g.fillStyle = "rgba(90,70,40,0.5)";
+          g.beginPath(); g.ellipse(rand(0, s), rand(0, s), rand(3, 9), rand(2, 5), rand(0, 3), 0, Math.PI * 2); g.fill();
         }
       } else if (kind === "sand") {
-        for (var k = 0; k < 700; k++) {
+        for (var k = 0; k < 2400; k++) {
           g.fillStyle = "rgba(120,90,40," + rand(0.1, 0.35) + ")";
           g.fillRect(rand(0, s), rand(0, s), rand(1, 3), rand(1, 3));
         }
+        g.strokeStyle = "rgba(140,110,60,0.5)"; g.lineWidth = 2;
+        for (var w = 0; w < 22; w++) {
+          var wy = rand(0, s);
+          g.beginPath();
+          for (var wx = 0; wx <= s; wx += 18) g.lineTo(wx, wy + Math.sin(wx * 0.05 + w) * 5);
+          g.stroke();
+        }
       } else if (kind === "dark") {
-        g.strokeStyle = "rgba(16,18,22,0.6)"; g.lineWidth = 3;
-        for (var y2 = 0; y2 <= s; y2 += 52) { g.beginPath(); g.moveTo(0, y2); g.lineTo(s, y2); g.stroke(); }
-        for (var x2 = 0; x2 <= s; x2 += 64) { g.beginPath(); g.moveTo(x2, 0); g.lineTo(x2, s); g.stroke(); }
+        g.strokeStyle = "rgba(16,18,22,0.65)"; g.lineWidth = 4;
+        for (var y2 = 0; y2 <= s; y2 += 64) { g.beginPath(); g.moveTo(0, y2); g.lineTo(s, y2); g.stroke(); }
+        for (var x2 = 0; x2 <= s; x2 += 78) { g.beginPath(); g.moveTo(x2, 0); g.lineTo(x2, s); g.stroke(); }
+        for (var ck = 0; ck < 18; ck++) {
+          g.strokeStyle = "rgba(10,12,16,0.7)"; g.lineWidth = rand(1, 2.5);
+          var cx0 = rand(0, s), cy0 = rand(0, s);
+          g.beginPath(); g.moveTo(cx0, cy0);
+          for (var sg = 0; sg < 4; sg++) { cx0 += rand(-36, 36); cy0 += rand(-36, 36); g.lineTo(cx0, cy0); }
+          g.stroke();
+        }
       } else if (kind === "lava") {
         g.strokeStyle = "#ff6a00"; g.lineCap = "round";
-        for (var c2 = 0; c2 < 14; c2++) {
-          g.lineWidth = rand(1.5, 4);
-          g.shadowColor = "#ff7700"; g.shadowBlur = 7;
+        for (var c2 = 0; c2 < 22; c2++) {
+          g.lineWidth = rand(2, 5);
+          g.shadowColor = "#ff7700"; g.shadowBlur = 9;
           var cx = rand(0, s), cy = rand(0, s);
           g.beginPath(); g.moveTo(cx, cy);
-          for (var seg = 0; seg < 5; seg++) {
-            cx += rand(-42, 42); cy += rand(-42, 42);
+          for (var seg = 0; seg < 6; seg++) {
+            cx += rand(-56, 56); cy += rand(-56, 56);
             g.lineTo(cx, cy);
           }
           g.stroke();
         }
         g.shadowBlur = 0;
       }
-    }, 14);
+    }, 12);
   }
 
   function stoneTexture() {
-    return makeCanvasTexture(256, function (g, s) {
+    return makeCanvasTexture(512, function (g, s) {
       g.fillStyle = "#8d8d84"; g.fillRect(0, 0, s, s);
-      var rowH = 42, brickW = 84;
+      var rowH = 64, brickW = 128;
       for (var y = 0, row = 0; y < s; y += rowH, row++) {
         for (var x = -brickW; x < s + brickW; x += brickW) {
           var ox = x + (row % 2 ? brickW / 2 : 0);
-          g.fillStyle = ["#9a9a91", "#84847b", "#a3a398", "#7c7c72"][randInt(0, 3)];
-          g.fillRect(ox + 3, y + 3, brickW - 6, rowH - 6);
+          g.fillStyle = ["#9a9a91", "#84847b", "#a3a398", "#7c7c72", "#94948a"][randInt(0, 4)];
+          g.fillRect(ox + 4, y + 4, brickW - 8, rowH - 8);
+          // пятна и сколы на кирпиче
+          for (var sp = 0; sp < 7; sp++) {
+            g.fillStyle = "rgba(50,50,44," + rand(0.08, 0.22) + ")";
+            g.beginPath();
+            g.ellipse(ox + rand(10, brickW - 10), y + rand(8, rowH - 8), rand(3, 13), rand(2, 7), rand(0, 3), 0, Math.PI * 2);
+            g.fill();
+          }
+          // мох в углах
+          if (Math.random() < 0.3) {
+            g.fillStyle = "rgba(70,110,55,0.5)";
+            g.beginPath();
+            g.ellipse(ox + rand(8, 30), y + rand(8, rowH - 8), rand(6, 18), rand(4, 10), rand(0, 3), 0, Math.PI * 2);
+            g.fill();
+          }
         }
       }
-      g.strokeStyle = "rgba(40,40,36,0.55)"; g.lineWidth = 3;
+      g.strokeStyle = "rgba(40,40,36,0.65)"; g.lineWidth = 4;
       for (var y2 = 0; y2 <= s; y2 += rowH) { g.beginPath(); g.moveTo(0, y2); g.lineTo(s, y2); g.stroke(); }
-      for (var i = 0; i < 500; i++) {
+      for (var i = 0; i < 1600; i++) {
         g.fillStyle = "rgba(60,60,52," + rand(0.08, 0.3) + ")";
         g.fillRect(rand(0, s), rand(0, s), rand(1, 4), rand(1, 4));
+      }
+      // трещины
+      g.strokeStyle = "rgba(35,35,30,0.75)"; g.lineWidth = 2;
+      for (var ck = 0; ck < 10; ck++) {
+        var cx3 = rand(0, s), cy3 = rand(0, s);
+        g.beginPath(); g.moveTo(cx3, cy3);
+        for (var sg = 0; sg < 4; sg++) { cx3 += rand(-38, 38); cy3 += rand(-10, 42); g.lineTo(cx3, cy3); }
+        g.stroke();
       }
     }, 1);
   }
 
   function barkTexture() {
-    return makeCanvasTexture(128, function (g, s) {
+    return makeCanvasTexture(256, function (g, s) {
       g.fillStyle = "#6d4c2f"; g.fillRect(0, 0, s, s);
-      for (var i = 0; i < 60; i++) {
-        g.strokeStyle = ["#5d3d22", "#7d5a38", "#4c3018"][randInt(0, 2)];
-        g.lineWidth = rand(2, 6);
+      for (var i = 0; i < 160; i++) {
+        g.strokeStyle = ["#5d3d22", "#7d5a38", "#4c3018", "#86643f"][randInt(0, 3)];
+        g.lineWidth = rand(2, 7);
         var x = rand(0, s);
         g.beginPath(); g.moveTo(x, 0);
-        g.bezierCurveTo(x + rand(-6, 6), s * 0.33, x + rand(-6, 6), s * 0.66, x + rand(-4, 4), s);
+        g.bezierCurveTo(x + rand(-9, 9), s * 0.33, x + rand(-9, 9), s * 0.66, x + rand(-6, 6), s);
         g.stroke();
       }
+      // глубокие вертикальные трещины
+      g.strokeStyle = "rgba(30,18,8,0.8)";
+      for (var t = 0; t < 26; t++) {
+        g.lineWidth = rand(2, 4);
+        var tx = rand(0, s);
+        g.beginPath(); g.moveTo(tx, rand(0, s * 0.4));
+        g.lineTo(tx + rand(-8, 8), rand(s * 0.5, s));
+        g.stroke();
+      }
+      // мох снизу
+      for (var m = 0; m < 40; m++) {
+        g.fillStyle = "rgba(70,110,55," + rand(0.15, 0.45) + ")";
+        g.beginPath();
+        g.ellipse(rand(0, s), rand(s * 0.55, s), rand(4, 16), rand(3, 9), rand(0, 3), 0, Math.PI * 2);
+        g.fill();
+      }
     }, 2);
+  }
+
+  // Плотная листва для крон деревьев
+  function leafTexture() {
+    return makeCanvasTexture(512, function (g, s) {
+      g.fillStyle = "#234d22"; g.fillRect(0, 0, s, s);
+      var greens = ["#3f8f3a", "#57a34a", "#2e7031", "#6db355", "#478c3f", "#7fc267"];
+      for (var i = 0; i < 900; i++) {
+        var x = rand(0, s), y = rand(0, s);
+        var len = rand(14, 42), wid = len * rand(0.32, 0.5);
+        var ang = rand(0, Math.PI * 2);
+        g.save();
+        g.translate(x, y); g.rotate(ang);
+        g.fillStyle = greens[randInt(0, greens.length - 1)];
+        g.beginPath();
+        g.ellipse(0, 0, len / 2, wid / 2, 0, 0, Math.PI * 2);
+        g.fill();
+        g.strokeStyle = "rgba(20,50,18,0.55)"; g.lineWidth = 1.6;
+        g.beginPath(); g.moveTo(-len / 2, 0); g.lineTo(len / 2, 0); g.stroke();
+        g.restore();
+      }
+      for (var hl = 0; hl < 160; hl++) {
+        g.fillStyle = "rgba(190,240,170," + rand(0.12, 0.3) + ")";
+        g.beginPath();
+        g.ellipse(rand(0, s), rand(0, s), rand(3, 9), rand(2, 5), rand(0, 3), 0, Math.PI * 2);
+        g.fill();
+      }
+    }, 1);
+  }
+
+  // Серая шерсть (окрашивается материалом монстра/рук)
+  function furTexture() {
+    return makeCanvasTexture(256, function (g, s) {
+      g.fillStyle = "#b9b9b9"; g.fillRect(0, 0, s, s);
+      g.lineCap = "round";
+      for (var i = 0; i < 1400; i++) {
+        var x = rand(0, s), y = rand(0, s);
+        var shade = randInt(0, 3);
+        g.strokeStyle = ["#8f8f8f", "#d4d4d4", "#a5a5a5", "#e2e2e2"][shade];
+        g.lineWidth = rand(1, 2.4);
+        g.beginPath();
+        g.moveTo(x, y);
+        g.lineTo(x + rand(-3, 3), y + rand(7, 18));
+        g.stroke();
+      }
+      for (var p = 0; p < 24; p++) {
+        g.fillStyle = "rgba(70,70,70," + rand(0.06, 0.16) + ")";
+        g.beginPath();
+        g.ellipse(rand(0, s), rand(0, s), rand(8, 26), rand(5, 12), rand(0, 3), 0, Math.PI * 2);
+        g.fill();
+      }
+    }, 2);
+  }
+
+  function rippleTexture() {
+    return makeCanvasTexture(256, function (g, s) {
+      g.fillStyle = "#2f7fb8"; g.fillRect(0, 0, s, s);
+      for (var i = 0; i < 90; i++) {
+        g.strokeStyle = "rgba(220,245,255," + rand(0.15, 0.5) + ")";
+        g.lineWidth = rand(1, 3);
+        g.beginPath();
+        g.arc(rand(0, s), rand(0, s), rand(4, 22), rand(0, 3), rand(3, 6));
+        g.stroke();
+      }
+    }, 3);
+  }
+
+  function waterfallTexture() {
+    var c = document.createElement("canvas");
+    c.width = 128; c.height = 256;
+    var g = c.getContext("2d");
+    g.clearRect(0, 0, 128, 256);
+    for (var i = 0; i < 70; i++) {
+      var x = rand(0, 128);
+      g.strokeStyle = "rgba(190,230,255," + rand(0.25, 0.8) + ")";
+      g.lineWidth = rand(1.5, 4.5);
+      g.beginPath();
+      g.moveTo(x, 0);
+      g.lineTo(x + rand(-4, 4), 256);
+      g.stroke();
+    }
+    var tex = new THREE.CanvasTexture(c);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    return tex;
   }
 
   function glowTexture() {
@@ -350,33 +598,45 @@
   }
 
   function initMaterials() {
+    function groundMat(kind) {
+      var tex = groundTexture(kind);
+      return new THREE.MeshPhongMaterial({ specular: 0x000000, shininess: 0, map: tex, bumpMap: tex, bumpScale: 0.5 });
+    }
     MAT.ground = {
-      grass: new THREE.MeshLambertMaterial({ map: groundTexture("grass") }),
-      sand: new THREE.MeshLambertMaterial({ map: groundTexture("sand") }),
-      dark: new THREE.MeshLambertMaterial({ map: groundTexture("dark") }),
-      lava: new THREE.MeshLambertMaterial({ map: groundTexture("lava") })
+      grass: groundMat("grass"),
+      sand: groundMat("sand"),
+      dark: groundMat("dark"),
+      lava: groundMat("lava")
     };
     var stoneTex = stoneTexture();
+    function wallMat(tint) {
+      return new THREE.MeshPhongMaterial({ specular: 0x000000, shininess: 0, map: stoneTex, bumpMap: stoneTex, bumpScale: 0.7, color: tint });
+    }
     MAT.wall = {
-      stone: new THREE.MeshLambertMaterial({ map: stoneTex, color: 0xffffff }),
-      ruins: new THREE.MeshLambertMaterial({ map: stoneTex, color: 0xe6c896 }),
-      cave: new THREE.MeshLambertMaterial({ map: stoneTex, color: 0x707a8c }),
-      volcano: new THREE.MeshLambertMaterial({ map: stoneTex, color: 0x8a6250 })
+      stone: wallMat(0xffffff),
+      ruins: wallMat(0xe6c896),
+      cave: wallMat(0x707a8c),
+      volcano: wallMat(0x8a6250)
     };
+    var leafTex = leafTexture();
     MAT.border = {
-      jungle: new THREE.MeshLambertMaterial({ color: 0x2e7031 }),
+      jungle: new THREE.MeshPhongMaterial({ specular: 0x000000, shininess: 0, map: leafTex, bumpMap: leafTex, bumpScale: 0.4, color: 0xbfe8b0 }),
       ruins: new THREE.MeshLambertMaterial({ color: 0x77743c }),
       cave: new THREE.MeshLambertMaterial({ color: 0x3c414a }),
       volcano: new THREE.MeshLambertMaterial({ color: 0x33261f })
     };
-    MAT.bark = new THREE.MeshLambertMaterial({ map: barkTexture() });
-    MAT.leafA = new THREE.MeshLambertMaterial({ color: 0x3f8f3a });
-    MAT.leafB = new THREE.MeshLambertMaterial({ color: 0x57a34a });
-    MAT.leafC = new THREE.MeshLambertMaterial({ color: 0x2e7031 });
+    var barkTex = barkTexture();
+    MAT.bark = new THREE.MeshPhongMaterial({ specular: 0x000000, shininess: 0, map: barkTex, bumpMap: barkTex, bumpScale: 0.9 });
+    MAT.leafA = new THREE.MeshPhongMaterial({ specular: 0x000000, shininess: 0, map: leafTex, bumpMap: leafTex, bumpScale: 0.45, color: 0xffffff });
+    MAT.leafB = new THREE.MeshPhongMaterial({ specular: 0x000000, shininess: 0, map: leafTex, bumpMap: leafTex, bumpScale: 0.45, color: 0xcdf0c0 });
+    MAT.leafC = new THREE.MeshPhongMaterial({ specular: 0x000000, shininess: 0, map: leafTex, bumpMap: leafTex, bumpScale: 0.45, color: 0x9fd48e });
     MAT.tuftDry = new THREE.MeshLambertMaterial({ color: 0xa8905a });
-    MAT.rock = new THREE.MeshLambertMaterial({ color: 0x8a8d85 });
-    MAT.rockDark = new THREE.MeshLambertMaterial({ color: 0x4a4f58 });
-    MAT.fur = new THREE.MeshLambertMaterial({ color: SKINS[settings.skin].color });
+    MAT.rock = new THREE.MeshPhongMaterial({ specular: 0x000000, shininess: 0, map: stoneTex, bumpMap: stoneTex, bumpScale: 0.6, color: 0xb8b8ae });
+    MAT.rockDark = new THREE.MeshPhongMaterial({ specular: 0x000000, shininess: 0, map: stoneTex, bumpMap: stoneTex, bumpScale: 0.6, color: 0x5a606c });
+    MAT.mountain = new THREE.MeshLambertMaterial({ color: 0x74879a });
+    var furTex = furTexture();
+    MAT.furTex = furTex;
+    MAT.fur = new THREE.MeshPhongMaterial({ specular: 0x000000, shininess: 0, map: furTex, bumpMap: furTex, bumpScale: 0.55, color: SKINS[settings.skin].color });
     MAT.skin = new THREE.MeshLambertMaterial({ color: 0xe8b07d });
     MAT.banana = new THREE.MeshLambertMaterial({ color: 0xffd23f, emissive: 0x554400 });
     MAT.bananaGold = new THREE.MeshLambertMaterial({ color: 0xffc93f, emissive: 0xaa7300 });
@@ -385,7 +645,8 @@
     MAT.tooth = new THREE.MeshLambertMaterial({ color: 0xf5efdd });
     MAT.mouth = new THREE.MeshBasicMaterial({ color: 0x14090a });
     MAT.belly = new THREE.MeshLambertMaterial({ color: 0xc9a06b });
-    MAT.shadowBlob = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.2, depthWrite: false });
+    MAT.tongue = new THREE.MeshLambertMaterial({ color: 0xd66a7e });
+    MAT.shadowBlob = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.16, depthWrite: false });
     MAT.flameOuter = new THREE.MeshBasicMaterial({ color: 0xff8c2a, transparent: true, opacity: 0.9 });
     MAT.flameInner = new THREE.MeshBasicMaterial({ color: 0xffd23f });
     MAT.crystal = [
@@ -393,10 +654,21 @@
       new THREE.MeshBasicMaterial({ color: 0xb388ff }),
       new THREE.MeshBasicMaterial({ color: 0xff8fb2 })
     ];
-    MAT.lavaPool = new THREE.MeshBasicMaterial({ color: 0xff6a00 });
+    MAT.lavaTex = groundTexture("lava");
+    MAT.lavaTex.repeat.set(2, 2);
+    MAT.lavaPool = new THREE.MeshBasicMaterial({ map: MAT.lavaTex, color: 0xff9a3d });
     MAT.lavaInner = new THREE.MeshBasicMaterial({ color: 0xffb03a });
-    MAT.pond = new THREE.MeshLambertMaterial({ color: 0x3fa7d6, transparent: true, opacity: 0.85 });
+    MAT.pondTex = rippleTexture();
+    MAT.pond = new THREE.MeshPhongMaterial({
+      map: MAT.pondTex, color: 0xbfe8ff, specular: 0x99ddff, shininess: 130,
+      transparent: true, opacity: 0.88
+    });
+    MAT.fallTex = waterfallTexture();
+    MAT.waterfall = new THREE.MeshBasicMaterial({
+      map: MAT.fallTex, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false
+    });
     MAT.cloud = new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0x777777 });
+    MAT.glowTex = glowTexture();
     MAT.butterfly = [
       new THREE.MeshBasicMaterial({ color: 0xff8fb2, side: THREE.DoubleSide }),
       new THREE.MeshBasicMaterial({ color: 0x6db3ff, side: THREE.DoubleSide }),
@@ -435,6 +707,11 @@
       sunLight.color.setHex(loc.sun);
       sunLight.intensity = loc.sunInt;
     }
+    if (renderer) {
+      var exposures = { jungle: 1.08, ruins: 1.14, cave: 1.25, volcano: 1.12 };
+      renderer.toneMappingExposure = exposures[loc.id] || 1.1;
+    }
+    startAmbience(loc.id);
     if (lanternLight) lanternLight.visible = !!loc.lantern;
     if (sunSprite) {
       sunSprite.material.color.setHex(loc.sunTint);
@@ -448,6 +725,8 @@
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.outputEncoding = THREE.sRGBEncoding;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.1;
     renderer.shadowMap.enabled = qualityHigh;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     el["scene-container"].appendChild(renderer.domElement);
@@ -479,7 +758,7 @@
     sunLight = new THREE.DirectionalLight(0xfff1c4, 0.9);
     sunLight.position.set(18, 32, 12);
     sunLight.castShadow = qualityHigh;
-    sunLight.shadow.mapSize.set(1024, 1024);
+    sunLight.shadow.mapSize.set(qualityHigh ? 2048 : 1024, qualityHigh ? 2048 : 1024);
     var sc = sunLight.shadow.camera;
     sc.left = -27; sc.right = 27; sc.top = 27; sc.bottom = -27; sc.near = 5; sc.far = 95;
     sc.updateProjectionMatrix();
@@ -580,6 +859,7 @@
     }
     circleColliders = []; wallColliders = []; trees = [];
     tufts = []; flames = []; lavaPools = []; butterflies = []; fxLights = []; clouds = [];
+    smokePuffs = []; mistSprites = []; birds = [];
     worldGroup = new THREE.Group();
     scene.add(worldGroup);
 
@@ -622,20 +902,216 @@
       return null;
     }
 
+    // --- Достопримечательности локаций (фиксированные точки) ---
+    function landmarkSpot(x, z, r) {
+      circleColliders.push({ x: x, z: z, r: r });
+      trees.push({ x: x, z: z });
+      placedPts.push({ x: x, z: z });
+    }
+    // горы на горизонте (в пещере скрыты туманом)
+    for (var mi2 = 0; mi2 < 9; mi2++) {
+      var ma = (mi2 / 9) * Math.PI * 2 + rand(-0.15, 0.15);
+      var md = rand(58, 86);
+      var mh = rand(16, 31);
+      var mountain = new THREE.Mesh(new THREE.ConeGeometry(rand(13, 22), mh, 5), MAT.mountain);
+      mountain.position.set(Math.cos(ma) * md, mh / 2 - 3, Math.sin(ma) * md);
+      mountain.rotation.y = rand(0, 3);
+      mountain.userData.noCast = true;
+      worldGroup.add(mountain);
+    }
+    if (loc.id === "volcano") {
+      var volc = new THREE.Mesh(new THREE.ConeGeometry(9.5, 13, 9), MAT.rockDark);
+      volc.position.set(29, 6.5, -29);
+      worldGroup.add(volc);
+      var crater = new THREE.Mesh(new THREE.CircleGeometry(2.3, 18), MAT.lavaInner);
+      crater.rotation.x = -Math.PI / 2;
+      crater.position.set(29, 12.4, -29);
+      crater.userData.noCast = true;
+      worldGroup.add(crater);
+      for (var sm = 0; sm < 7; sm++) {
+        var puffMat = new THREE.SpriteMaterial({
+          map: MAT.glowTex, color: 0x776a72, transparent: true, opacity: 0.32, depthWrite: false
+        });
+        var puff = new THREE.Sprite(puffMat);
+        puff.position.set(29 + rand(-1.5, 1.5), 13 + sm * 1.6, -29 + rand(-1.5, 1.5));
+        var pscale = rand(3.5, 6);
+        puff.scale.set(pscale, pscale, 1);
+        worldGroup.add(puff);
+        smokePuffs.push({ sprite: puff, phase: rand(0, 9), baseScale: pscale });
+      }
+      var volcLight = new THREE.PointLight(0xff5500, 1.1, 20, 1);
+      volcLight.position.set(29, 13.5, -29);
+      volcLight.visible = qualityHigh;
+      worldGroup.add(volcLight);
+      fxLights.push(volcLight);
+      landmarkSpot(29, -29, 7.4);
+    }
+    if (loc.id === "ruins") {
+      // гигантская каменная статуя обезьяны
+      var statue = new THREE.Group();
+      var stoneM = MAT.wall.ruins;
+      var sBase = new THREE.Mesh(new THREE.BoxGeometry(5.4, 1.1, 5.4), stoneM);
+      sBase.position.y = 0.55;
+      statue.add(sBase);
+      var sBody = new THREE.Mesh(new THREE.CylinderGeometry(1.7, 2.15, 3.6, 10), stoneM);
+      sBody.position.y = 2.9;
+      statue.add(sBody);
+      var sBelly = new THREE.Mesh(new THREE.SphereGeometry(1.25, 12, 10), stoneM);
+      sBelly.position.set(0, 2.6, 1.05);
+      sBelly.scale.set(1, 1.2, 0.7);
+      statue.add(sBelly);
+      var sHead = new THREE.Mesh(new THREE.SphereGeometry(1.85, 16, 12), stoneM);
+      sHead.position.y = 6.1;
+      sHead.scale.set(1, 0.95, 0.95);
+      statue.add(sHead);
+      var sBrow = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.5, 0.6), stoneM);
+      sBrow.position.set(0, 6.68, 1.45);
+      statue.add(sBrow);
+      [-1, 1].forEach(function (side) {
+        var sEye = new THREE.Mesh(new THREE.SphereGeometry(0.27, 8, 6), MAT.mouth);
+        sEye.position.set(side * 0.62, 6.18, 1.62);
+        sEye.userData.noCast = true;
+        statue.add(sEye);
+        var sEar = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.4, 10), stoneM);
+        sEar.rotation.z = Math.PI / 2;
+        sEar.position.set(side * 1.85, 6.1, 0);
+        statue.add(sEar);
+        var sArm = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.55, 3.4, 8), stoneM);
+        sArm.position.set(side * 2.0, 2.7, 0.5);
+        sArm.rotation.z = side * -0.22;
+        sArm.rotation.x = 0.18;
+        statue.add(sArm);
+      });
+      var sMuzzle = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.0, 1.0), stoneM);
+      sMuzzle.position.set(0, 5.35, 1.45);
+      statue.add(sMuzzle);
+      var sCrown = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.7, 2.2), stoneM);
+      sCrown.position.y = 7.75;
+      statue.add(sCrown);
+      for (var mo = 0; mo < 6; mo++) {
+        var moss = new THREE.Mesh(new THREE.SphereGeometry(rand(0.5, 0.9), 8, 6), MAT.leafC);
+        moss.position.set(rand(-1.8, 1.8), rand(1.2, 7.6), rand(1.2, 2.0) * (mo % 2 ? 1 : -1));
+        moss.scale.y = 0.35;
+        moss.userData.noCast = true;
+        statue.add(moss);
+      }
+      statue.position.set(17, 0, 15);
+      statue.rotation.y = Math.atan2(-17, -15);
+      worldGroup.add(statue);
+      landmarkSpot(17, 15, 3.0);
+    }
+    if (loc.id === "jungle") {
+      // водопад у северной скалы
+      var cliff = new THREE.Mesh(new THREE.BoxGeometry(11, 10, 3.5), MAT.wall.stone);
+      cliff.position.set(-22, 5, -36.5);
+      worldGroup.add(cliff);
+      var fall = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 8.6), MAT.waterfall);
+      fall.position.set(-22, 4.6, -34.55);
+      fall.userData.noShadow = true;
+      worldGroup.add(fall);
+      var foam = new THREE.Mesh(new THREE.CircleGeometry(2.5, 20), MAT.pond);
+      foam.rotation.x = -Math.PI / 2;
+      foam.position.set(-22, 0.06, -31.6);
+      foam.userData.noCast = true;
+      worldGroup.add(foam);
+      for (var ms = 0; ms < 2; ms++) {
+        var mistMat = new THREE.SpriteMaterial({
+          map: MAT.glowTex, color: 0xdff2ff, transparent: true, opacity: 0.32, depthWrite: false
+        });
+        var mist = new THREE.Sprite(mistMat);
+        mist.position.set(-22 + rand(-1.2, 1.2), 0.8, -32.6 + rand(-0.6, 0.6));
+        mist.scale.set(3.4, 2.2, 1);
+        worldGroup.add(mist);
+        mistSprites.push({ sprite: mist, phase: rand(0, 9) });
+      }
+      landmarkSpot(-22, -35, 2.6);
+    }
+    if (loc.id === "cave") {
+      // гигантский кристалл — ориентир пещеры
+      var giant = new THREE.Group();
+      var gCols = [0x53e9ff, 0xb388ff, 0xff8fb2, 0x53e9ff, 0xb388ff];
+      for (var gi2 = 0; gi2 < 5; gi2++) {
+        var gc = new THREE.Mesh(new THREE.ConeGeometry(rand(0.5, 0.8), rand(3, 4.8), 6),
+          new THREE.MeshBasicMaterial({ color: gCols[gi2] }));
+        gc.position.set(rand(-1.1, 1.1), rand(1.6, 2.2), rand(-1.1, 1.1));
+        gc.rotation.set(rand(-0.22, 0.22), rand(0, 3), rand(-0.22, 0.22));
+        gc.userData.noCast = true;
+        giant.add(gc);
+      }
+      var gBase = new THREE.Mesh(new THREE.DodecahedronGeometry(1.3, 0), MAT.rockDark);
+      gBase.position.y = 0.5;
+      giant.add(gBase);
+      var gGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: MAT.glowTex, color: 0x53e9ff, transparent: true, opacity: 0.4,
+        depthWrite: false, blending: THREE.AdditiveBlending
+      }));
+      gGlow.scale.set(8, 8, 1);
+      gGlow.position.y = 2.2;
+      giant.add(gGlow);
+      var gLight = new THREE.PointLight(0x53e9ff, 1.0, 14, 1);
+      gLight.position.y = 2.6;
+      gLight.visible = qualityHigh;
+      giant.add(gLight);
+      fxLights.push(gLight);
+      giant.position.set(15, 0, -17);
+      worldGroup.add(giant);
+      landmarkSpot(15, -17, 1.8);
+    }
+
+    // Пучок листьев: несколько сплющенных сфер вокруг точки
+    function makeCanopy(cx, cy, cz, spread, mat) {
+      var g = new THREE.Group();
+      var blobs = 4 + randInt(0, 2);
+      for (var i = 0; i < blobs; i++) {
+        var r = (0.9 + Math.random() * 0.7) * spread;
+        var blob = new THREE.Mesh(new THREE.SphereGeometry(r, 9, 7), mat);
+        blob.position.set(
+          cx + rand(-spread, spread) * 0.75,
+          cy + rand(-0.35, 0.55) * spread,
+          cz + rand(-spread, spread) * 0.75
+        );
+        blob.scale.y = rand(0.62, 0.85);
+        blob.rotation.y = rand(0, 3);
+        blob.userData.noShadow = true;
+        g.add(blob);
+      }
+      return g;
+    }
+
+    function makeBranch(from, to, r) {
+      var dir = new THREE.Vector3().subVectors(to, from);
+      var len = dir.length();
+      var b = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.6, r, len, 6), MAT.bark);
+      b.position.copy(from).addScaledVector(dir, 0.5);
+      b.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+      return b;
+    }
+
     function makeLeafyTree(x, z) {
       var tree = new THREE.Group();
-      var h = rand(3.6, 5.2);
+      var h = rand(3.8, 5.6);
+      var lean = rand(-0.09, 0.09);
       var trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.5, h, 8), MAT.bark);
-      trunk.position.y = h / 2;
+      trunk.position.set(lean * h * 0.4, h / 2, 0);
+      trunk.rotation.z = lean;
       tree.add(trunk);
+      var rootFlare = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.95, 0.8, 8), MAT.bark);
+      rootFlare.position.y = 0.4;
+      tree.add(rootFlare);
+      var topX = lean * h;
       var leafMats = [MAT.leafA, MAT.leafB, MAT.leafC];
-      var blobs = randInt(3, 5);
-      for (var b = 0; b < blobs; b++) {
-        var leaf = new THREE.Mesh(new THREE.SphereGeometry(rand(1.4, 2.4), 10, 8), leafMats[randInt(0, 2)]);
-        leaf.position.set(rand(-1.3, 1.3), h + rand(0.2, 1.6), rand(-1.3, 1.3));
-        leaf.scale.y = 0.82;
-        tree.add(leaf);
+      var leafMat = leafMats[randInt(0, 2)];
+      // ветви от верха ствола к кроне
+      for (var br = 0; br < 3; br++) {
+        var ba = rand(0, Math.PI * 2);
+        var bTo = new THREE.Vector3(
+          topX + Math.cos(ba) * rand(0.8, 1.6),
+          h + rand(0.6, 1.6),
+          Math.sin(ba) * rand(0.8, 1.6)
+        );
+        tree.add(makeBranch(new THREE.Vector3(topX * 0.8, h * 0.82, 0), bTo, 0.13));
       }
+      tree.add(makeCanopy(topX, h + 1.55, 0, rand(1.25, 1.7), leafMat));
       tree.position.set(x, 0, z);
       tree.rotation.y = rand(0, Math.PI * 2);
       worldGroup.add(tree);
@@ -761,6 +1237,70 @@
       tufts.push({ mesh: tuft, phase: rand(0, 6) });
     }
 
+    // густая трава с ветром (instancing + шейдерный изгиб)
+    if (loc.id === "jungle" || loc.id === "ruins") {
+      var bladeGeo = new THREE.PlaneGeometry(0.11, 0.62, 1, 3);
+      bladeGeo.translate(0, 0.31, 0);
+      var bp = bladeGeo.attributes.position;
+      for (var bvi = 0; bvi < bp.count; bvi++) {
+        var by = bp.getY(bvi);
+        var taper = Math.max(0.08, 1 - (by / 0.62) * 0.85);
+        bp.setX(bvi, bp.getX(bvi) * taper);
+      }
+      var bladeMat = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, color: 0xffffff });
+      bladeMat.onBeforeCompile = function (shader) {
+        shader.uniforms.uWindTime = windUniform;
+        shader.vertexShader = "uniform float uWindTime;\n" + shader.vertexShader.replace(
+          "#include <begin_vertex>",
+          [
+            "#include <begin_vertex>",
+            "#ifdef USE_INSTANCING",
+            "  vec4 bwp = modelMatrix * instanceMatrix * vec4(position, 1.0);",
+            "#else",
+            "  vec4 bwp = modelMatrix * vec4(position, 1.0);",
+            "#endif",
+            "float bendW = smoothstep(0.0, 0.62, position.y);",
+            "float swayPh = bwp.x * 0.35 + bwp.z * 0.27;",
+            "float sway = sin(uWindTime * 1.7 + swayPh) + 0.5 * sin(uWindTime * 3.3 + swayPh * 1.7);",
+            "transformed.x += sway * 0.15 * bendW;",
+            "transformed.z += sway * 0.08 * bendW;"
+          ].join("\n")
+        );
+      };
+      var bladeCount = loc.id === "jungle" ? 2400 : 1400;
+      var blades = new THREE.InstancedMesh(bladeGeo, bladeMat, bladeCount);
+      var dummy = new THREE.Object3D();
+      var colTmp = new THREE.Color();
+      var placedBlades = 0, guard = 0;
+      while (placedBlades < bladeCount && guard < bladeCount * 4) {
+        guard++;
+        var gx = rand(-33.5, 33.5), gz = rand(-33.5, 33.5);
+        var okG = true;
+        for (var gi = 0; gi < placedPts.length; gi++) {
+          var gp = placedPts[gi];
+          var gdx = gx - gp.x, gdz = gz - gp.z;
+          if (gdx * gdx + gdz * gdz < 0.5) { okG = false; break; }
+        }
+        if (!okG) continue;
+        dummy.position.set(gx, 0, gz);
+        dummy.rotation.set(rand(-0.12, 0.12), rand(0, Math.PI * 2), rand(-0.12, 0.12));
+        var bsc = rand(0.7, 1.6);
+        dummy.scale.set(bsc, bsc * rand(0.8, 1.3), bsc);
+        dummy.updateMatrix();
+        blades.setMatrixAt(placedBlades, dummy.matrix);
+        if (loc.id === "jungle") colTmp.setHSL(rand(0.26, 0.34), rand(0.45, 0.65), rand(0.24, 0.42));
+        else colTmp.setHSL(rand(0.11, 0.16), rand(0.35, 0.55), rand(0.3, 0.45));
+        blades.setColorAt(placedBlades, colTmp);
+        placedBlades++;
+      }
+      blades.count = placedBlades;
+      blades.userData.noCast = true;
+      blades.userData.noShadow = true;
+      if (blades.instanceMatrix) blades.instanceMatrix.needsUpdate = true;
+      if (blades.instanceColor) blades.instanceColor.needsUpdate = true;
+      worldGroup.add(blades);
+    }
+
     // цветы
     var flowerCols = [0xff8fb2, 0xffd23f, 0xffffff, 0xb388ff];
     for (i = 0; i < loc.flowers; i++) {
@@ -794,6 +1334,39 @@
     buildDecor(loc);
     buildAmbientParticles(loc);
     if (loc.butterflies) buildButterflies();
+
+    // птицы кружат над локацией
+    if (loc.id === "jungle" || loc.id === "ruins") {
+      var birdMat = new THREE.MeshBasicMaterial({ color: 0x24313d, side: THREE.DoubleSide });
+      for (var bi3 = 0; bi3 < 5; bi3++) {
+        var birdG = new THREE.Group();
+        var wingGeoL = new THREE.PlaneGeometry(1.5, 0.42);
+        wingGeoL.translate(0.78, 0, 0);
+        var wingGeoR = new THREE.PlaneGeometry(1.5, 0.42);
+        wingGeoR.translate(-0.78, 0, 0);
+        var wlM = new THREE.Mesh(wingGeoL, birdMat);
+        var wrM = new THREE.Mesh(wingGeoR, birdMat);
+        wlM.rotation.x = -Math.PI / 2;
+        wrM.rotation.x = -Math.PI / 2;
+        wlM.userData.noCast = true; wrM.userData.noCast = true;
+        var wingPivotL = new THREE.Group();
+        var wingPivotR = new THREE.Group();
+        wingPivotL.add(wlM); wingPivotR.add(wrM);
+        birdG.add(wingPivotL); birdG.add(wingPivotR);
+        var bBody = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.7, 6), birdMat);
+        bBody.rotation.x = Math.PI / 2;
+        bBody.userData.noCast = true;
+        birdG.add(bBody);
+        worldGroup.add(birdG);
+        birds.push({
+          group: birdG, wingL: wingPivotL, wingR: wingPivotR,
+          radius: rand(20, 38), height: rand(13, 21),
+          speed: rand(0.05, 0.1) * (Math.random() < 0.5 ? 1 : -1),
+          phase: rand(0, Math.PI * 2), flapSpeed: rand(6, 9)
+        });
+      }
+    }
+
     applyShadowFlags(false);
   }
 
@@ -1073,67 +1646,118 @@
   function makeMonsterMesh(tint, typeKey) {
     var cfg = MONSTER_TYPES[typeKey];
     var root = new THREE.Group();
-    var bodyMat = new THREE.MeshLambertMaterial({ color: tint });
+    var bodyMat = new THREE.MeshPhongMaterial({ specular: 0x000000, shininess: 0,
+      map: MAT.furTex, bumpMap: MAT.furTex, bumpScale: 0.55, color: tint
+    });
+    var darkMat = new THREE.MeshPhongMaterial({ specular: 0x000000, shininess: 0,
+      map: MAT.furTex, bumpMap: MAT.furTex, bumpScale: 0.55,
+      color: new THREE.Color(tint).multiplyScalar(0.55)
+    });
     var eyeMat = new THREE.MeshBasicMaterial({ color: cfg.eye });
     var bodyG = new THREE.Group();
     bodyG.position.y = 0.95;
     root.add(bodyG);
 
-    var torso = new THREE.Mesh(new THREE.SphereGeometry(0.62, 14, 12), bodyMat);
+    var torso = new THREE.Mesh(new THREE.SphereGeometry(0.62, 16, 13), bodyMat);
     torso.position.y = 0.52;
-    torso.scale.set(1, 1.28, 0.85);
+    torso.scale.set(1.08, 1.3, 0.92);
     bodyG.add(torso);
+    // плечевой горб — силуэт гориллы
+    var hump = new THREE.Mesh(new THREE.SphereGeometry(0.52, 14, 11), bodyMat);
+    hump.position.set(0, 1.02, -0.14);
+    hump.scale.set(1.35, 0.78, 1.05);
+    bodyG.add(hump);
+    // грудные мышцы
+    [-1, 1].forEach(function (side) {
+      var pec = new THREE.Mesh(new THREE.SphereGeometry(0.3, 10, 8), darkMat);
+      pec.position.set(side * 0.27, 0.82, 0.44);
+      pec.scale.set(1, 0.85, 0.62);
+      bodyG.add(pec);
+    });
     var belly = new THREE.Mesh(new THREE.SphereGeometry(0.42, 12, 10), MAT.belly);
-    belly.position.set(0, 0.42, 0.3);
+    belly.position.set(0, 0.42, 0.32);
     belly.scale.set(0.9, 1.15, 0.62);
     bodyG.add(belly);
 
     for (var si = 0; si < cfg.spikes; si++) {
       var spike = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.36, 6), MAT.tooth);
-      spike.position.set(0, 1.05 - si * 0.34, -0.42 - si * 0.05);
+      spike.position.set(0, 1.12 - si * 0.34, -0.46 - si * 0.05);
       spike.rotation.x = -0.45;
       bodyG.add(spike);
     }
 
     var headG = new THREE.Group();
-    headG.position.set(0, 1.32, 0.1);
+    headG.position.set(0, 1.34, 0.12);
     bodyG.add(headG);
-    var skull = new THREE.Mesh(new THREE.SphereGeometry(0.47, 14, 12), bodyMat);
-    skull.scale.set(1, 0.95, 0.95);
+    var skull = new THREE.Mesh(new THREE.SphereGeometry(0.47, 16, 13), bodyMat);
+    skull.scale.set(1.02, 0.97, 0.98);
     headG.add(skull);
+    // надбровная дуга — тяжёлый взгляд
+    var browRidge = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.17, 0.22), darkMat);
+    browRidge.position.set(0, 0.2, 0.36);
+    browRidge.rotation.x = 0.18;
+    headG.add(browRidge);
     [-1, 1].forEach(function (side) {
-      var ear = new THREE.Mesh(new THREE.SphereGeometry(cfg.earR, 8, 6), MAT.belly);
-      ear.position.set(side * 0.44, 0.1, 0);
+      var ear = new THREE.Mesh(new THREE.SphereGeometry(cfg.earR, 9, 7), MAT.belly);
+      ear.position.set(side * 0.46, 0.12, -0.02);
+      ear.scale.set(0.45, 1, 1);
       headG.add(ear);
       var horn = new THREE.Mesh(new THREE.ConeGeometry(0.09, cfg.horn, 6), MAT.tooth);
-      horn.position.set(side * 0.3, 0.42, -0.04);
-      horn.rotation.z = side * -0.4;
+      horn.position.set(side * 0.3, 0.44, -0.06);
+      horn.rotation.z = side * -0.42;
       headG.add(horn);
-      var brow = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.1, 0.12), bodyMat);
-      brow.position.set(side * 0.17, 0.18, 0.38);
-      brow.rotation.z = side * 0.5;
-      headG.add(brow);
-      var eye = new THREE.Mesh(new THREE.SphereGeometry(0.075, 8, 6), eyeMat);
-      eye.position.set(side * 0.16, 0.02, 0.41);
+      var eye = new THREE.Mesh(new THREE.SphereGeometry(0.088, 9, 7), eyeMat);
+      eye.position.set(side * 0.17, 0.04, 0.42);
       eye.userData.noCast = true;
       headG.add(eye);
+      // скулы
+      var cheek = new THREE.Mesh(new THREE.SphereGeometry(0.2, 9, 7), bodyMat);
+      cheek.position.set(side * 0.3, -0.14, 0.27);
+      cheek.scale.set(0.8, 1, 0.9);
+      headG.add(cheek);
     });
-    var muzzle = new THREE.Mesh(new THREE.SphereGeometry(0.3, 12, 10), MAT.belly);
-    muzzle.position.set(0, -0.14, 0.3);
-    muzzle.scale.set(1.15, 0.78, 0.82);
+    var muzzle = new THREE.Mesh(new THREE.SphereGeometry(0.3, 13, 10), MAT.belly);
+    muzzle.position.set(0, -0.16, 0.31);
+    muzzle.scale.set(1.22, 0.78, 0.85);
     headG.add(muzzle);
-    var mouth = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.18, 0.1), MAT.mouth);
-    mouth.position.set(0, -0.22, 0.5);
+    // нос
+    var nose = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.17, 0.15), MAT.mouth);
+    nose.position.set(0, -0.07, 0.52);
+    headG.add(nose);
+    // пасть
+    var mouth = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.24, 0.1), MAT.mouth);
+    mouth.position.set(0, -0.24, 0.47);
     mouth.userData.noCast = true;
     headG.add(mouth);
+    // верхние зубы: клыки по краям + мелкие внутри
+    [-1, 1].forEach(function (side) {
+      var fang = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.25, 6), MAT.tooth);
+      fang.position.set(side * 0.17, -0.17, 0.5);
+      fang.rotation.x = Math.PI;
+      headG.add(fang);
+    });
     for (var ti = -1; ti <= 1; ti++) {
-      var toothTop = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.14, 5), MAT.tooth);
-      toothTop.position.set(ti * 0.11, -0.15, 0.54);
+      var toothTop = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.13, 5), MAT.tooth);
+      toothTop.position.set(ti * 0.1, -0.15, 0.53);
       toothTop.rotation.x = Math.PI;
       headG.add(toothTop);
-      var toothBot = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.11, 5), MAT.tooth);
-      toothBot.position.set(ti * 0.11 + 0.05, -0.29, 0.54);
-      headG.add(toothBot);
+    }
+    // нижняя челюсть на шарнире (открывается)
+    var jawG = new THREE.Group();
+    jawG.position.set(0, -0.22, 0.1);
+    headG.add(jawG);
+    var jawMesh = new THREE.Mesh(new THREE.SphereGeometry(0.3, 12, 9), MAT.belly);
+    jawMesh.position.set(0, -0.07, 0.2);
+    jawMesh.scale.set(1.08, 0.52, 1.05);
+    jawG.add(jawMesh);
+    var tongue = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.06, 0.36), MAT.tongue);
+    tongue.position.set(0, -0.02, 0.24);
+    tongue.rotation.x = 0.12;
+    jawG.add(tongue);
+    for (var tj = -1; tj <= 1; tj++) {
+      var toothBot = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.12, 5), MAT.tooth);
+      toothBot.position.set(tj * 0.11, 0.03, 0.42);
+      jawG.add(toothBot);
     }
     // звёздочки оглушения над головой
     var starsG = new THREE.Group();
@@ -1151,18 +1775,38 @@
 
     function makeArm(side) {
       var sh = new THREE.Group();
-      sh.position.set(side * 0.6, 0.95, 0);
-      var arm = new THREE.Mesh(new THREE.CylinderGeometry(cfg.armR[0], cfg.armR[1], cfg.armLen, 8), bodyMat);
-      arm.position.y = -cfg.armLen / 2;
-      sh.add(arm);
-      var hand = new THREE.Mesh(new THREE.SphereGeometry(0.21, 10, 8), bodyMat);
-      hand.position.y = -cfg.armLen - 0.02;
-      sh.add(hand);
-      for (var ci = -1; ci <= 1; ci++) {
-        var claw = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.2, 5), MAT.tooth);
-        claw.position.set(ci * 0.11, -cfg.armLen - 0.18, 0.08);
-        claw.rotation.x = Math.PI * 0.92;
-        sh.add(claw);
+      sh.position.set(side * 0.62, 0.98, 0);
+      // плечевой сустав
+      var shoulderBall = new THREE.Mesh(new THREE.SphereGeometry(cfg.armR[1] * 1.25, 10, 8), bodyMat);
+      shoulderBall.position.y = -0.04;
+      sh.add(shoulderBall);
+      // плечо
+      var upper = new THREE.Mesh(new THREE.CylinderGeometry(cfg.armR[0], cfg.armR[1], cfg.armLen * 0.52, 9), bodyMat);
+      upper.position.y = -cfg.armLen * 0.26;
+      upper.rotation.x = 0.1;
+      sh.add(upper);
+      // предплечье — толще к запястью
+      var fore = new THREE.Group();
+      fore.position.y = -cfg.armLen * 0.52;
+      fore.rotation.x = -0.16;
+      sh.add(fore);
+      var forearm = new THREE.Mesh(new THREE.CylinderGeometry(cfg.armR[1] * 1.05, cfg.armR[0] * 0.9, cfg.armLen * 0.46, 9), darkMat);
+      forearm.position.y = -cfg.armLen * 0.23;
+      fore.add(forearm);
+      // кулак с костяшками
+      var fist = new THREE.Mesh(new THREE.SphereGeometry(0.21, 11, 9), darkMat);
+      fist.position.set(0, -cfg.armLen * 0.48, 0.03);
+      fist.scale.set(1.05, 0.78, 1.35);
+      fore.add(fist);
+      for (var fi = -1; fi <= 1; fi++) {
+        var finger = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.045, 0.2, 6), darkMat);
+        finger.position.set(fi * 0.1, -cfg.armLen * 0.5, 0.2);
+        finger.rotation.x = 1.15;
+        fore.add(finger);
+        var claw = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.22, 5), MAT.tooth);
+        claw.position.set(fi * 0.1, -cfg.armLen * 0.52, 0.3);
+        claw.rotation.x = Math.PI * 0.62;
+        fore.add(claw);
       }
       sh.rotation.z = side * 0.14;
       bodyG.add(sh);
@@ -1174,19 +1818,43 @@
     function makeLeg(side) {
       var hip = new THREE.Group();
       hip.position.set(side * 0.28, 0.95, 0);
-      var leg = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.2, 0.9, 8), bodyMat);
-      leg.position.y = -0.45;
-      hip.add(leg);
-      var foot = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.13, 0.48), bodyMat);
-      foot.position.set(0, -0.9, 0.1);
+      var thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.16, 0.52, 9), bodyMat);
+      thigh.position.y = -0.26;
+      hip.add(thigh);
+      var shin = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.13, 0.42, 9), darkMat);
+      shin.position.y = -0.7;
+      hip.add(shin);
+      var foot = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.13, 0.46), darkMat);
+      foot.position.set(0, -0.92, 0.1);
       hip.add(foot);
+      for (var toi = -1; toi <= 1; toi++) {
+        var toe = new THREE.Mesh(new THREE.SphereGeometry(0.075, 8, 6), darkMat);
+        toe.position.set(toi * 0.1, -0.93, 0.34);
+        hip.add(toe);
+      }
       root.add(hip);
       return hip;
     }
     var legLm = makeLeg(-1);
     var legRm = makeLeg(1);
 
-    return { root: root, bodyG: bodyG, headG: headG, armL: armLm, armR: armRm, legL: legLm, legR: legRm, stars: starsG };
+    // хвост (бегун и босс)
+    var tailG = null;
+    if (typeKey !== "gorilla") {
+      tailG = new THREE.Group();
+      tailG.position.set(0, 0.42, -0.48);
+      tailG.rotation.x = -0.85;
+      var tailSeg = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.035, 0.95, 8), darkMat);
+      tailSeg.position.y = -0.47;
+      tailG.add(tailSeg);
+      var tailTip = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.26, 6), MAT.tooth);
+      tailTip.position.y = -1.0;
+      tailTip.rotation.x = Math.PI;
+      tailG.add(tailTip);
+      bodyG.add(tailG);
+    }
+
+    return { root: root, bodyG: bodyG, headG: headG, armL: armLm, armR: armRm, legL: legLm, legR: legRm, stars: starsG, jaw: jawG, tail: tailG };
   }
 
   function makeExitMesh() {
@@ -1349,9 +2017,13 @@
     dynamicGroup = new THREE.Group();
     scene.add(dynamicGroup);
     bananas = []; coconuts = []; monsters = []; projectiles = []; bursts = [];
+    flyers = [];
     exitActive = false;
     levelBananaGot = 0;
     bossAlive = null;
+    bossIntroShown = false;
+    hitStopT = 0;
+    damageDirT = 0;
 
     var loc = curLoc();
     var diff = curDiff();
@@ -1538,6 +2210,7 @@
     });
     projRot += 1;
     sfx.throw_();
+    p.throwT = 0.3;
     updateHud();
   }
 
@@ -1790,6 +2463,22 @@
     player.kz = dz / d * 9;
     sfx.hurt();
     sfx.roar();
+    // красная дуга показывает, с какой стороны ударили
+    try {
+      var adx = fromX - player.x, adz = fromZ - player.z;
+      var adist = Math.sqrt(adx * adx + adz * adz) || 1;
+      var aax = adx / adist, aaz = adz / adist;
+      var sy2 = Math.sin(player.yaw), cy2 = Math.cos(player.yaw);
+      var rgt = aax * cy2 + aaz * -sy2;
+      var fwd2 = aax * -sy2 + aaz * -cy2;
+      var relDeg = Math.atan2(rgt, fwd2) * 180 / Math.PI;
+      var ddEl = el["damage-dir"];
+      if (ddEl) {
+        ddEl.style.transform = "rotate(" + relDeg.toFixed(1) + "deg)";
+        ddEl.style.opacity = "1";
+      }
+      damageDirT = 0.9;
+    } catch (e) {}
     el["damage-flash"].style.opacity = "0.95";
     updateHud();
     if (player.hearts <= 0) {
@@ -1810,6 +2499,15 @@
 
   function hitMonster(m) {
     sfx.hitMonster();
+    // хитмаркер + микро-стоп времени + лёгкий удар камеры
+    var hmEl = el["hitmarker"];
+    if (hmEl) {
+      hmEl.classList.remove("show");
+      void hmEl.offsetWidth;
+      hmEl.classList.add("show");
+    }
+    hitStopT = 0.055;
+    shake = Math.max(shake, 0.1);
     if (m.type === "boss") {
       m.hp -= 1;
       if (m.hp <= 0) {
@@ -1839,12 +2537,15 @@
     if (m.dead) return;
     var mesh = m.mesh;
     mesh.stars.visible = m.state === "stunned";
+    if (mesh.tail) mesh.tail.rotation.y = Math.sin(time * 3.1 + m.phase) * 0.32;
     if (m.state === "stunned") {
       mesh.stars.rotation.y += dt * 6;
       mesh.armL.rotation.x = 0.25 + Math.sin(time * 3 + m.phase) * 0.08;
       mesh.armR.rotation.x = 0.25 + Math.cos(time * 3 + m.phase) * 0.08;
       mesh.bodyG.rotation.x = 0.32;
       mesh.headG.rotation.x = 0.45;
+      mesh.headG.rotation.z = Math.sin(time * 4 + m.phase) * 0.16;
+      if (mesh.jaw) mesh.jaw.rotation.x = 0.05;
       mesh.legL.rotation.x = 0; mesh.legR.rotation.x = 0;
       return;
     }
@@ -1854,8 +2555,10 @@
     if (m.state === "bossAim") {
       mesh.armL.rotation.x = -2.5;
       mesh.armR.rotation.x = -2.5;
-      mesh.bodyG.rotation.x = -0.18;
-      mesh.headG.rotation.x = -0.15;
+      mesh.bodyG.rotation.x = -0.22;
+      mesh.headG.rotation.x = -0.3;
+      mesh.headG.rotation.z = 0;
+      if (mesh.jaw) mesh.jaw.rotation.x = 0.58; // пасть нараспашку перед ударом
       mesh.legL.rotation.x = 0; mesh.legR.rotation.x = 0;
       return;
     }
@@ -1864,17 +2567,32 @@
       mesh.armR.rotation.x = 0.95;
       mesh.bodyG.rotation.x = 0.5;
       mesh.headG.rotation.x = 0.2;
+      mesh.headG.rotation.z = 0;
+      if (mesh.jaw) mesh.jaw.rotation.x = 0.08; // челюсть захлопнулась
       mesh.legL.rotation.x = 0; mesh.legR.rotation.x = 0;
       return;
     }
-    mesh.armL.rotation.x = s * 0.75 * swing;
-    mesh.armR.rotation.x = -s * 0.75 * swing;
+    // ходьба на костяшках в погоне: тело наклонено, руки опираются о землю
+    var kb = m.state === "chase" ? 1 : (moveSpeed > 0.8 ? 0.55 : 0);
+    var armNormL = s * 0.75 * swing;
+    var armNormR = -s * 0.75 * swing;
+    var armKnuckL = -0.58 + s * 0.45 * swing;
+    var armKnuckR = -0.58 - s * 0.45 * swing;
+    mesh.armL.rotation.x = armNormL * (1 - kb) + armKnuckL * kb;
+    mesh.armR.rotation.x = armNormR * (1 - kb) + armKnuckR * kb;
     mesh.legL.rotation.x = -s * 0.65 * swing;
     mesh.legR.rotation.x = s * 0.65 * swing;
-    mesh.bodyG.rotation.x = (m.state === "chase" ? 0.22 : 0.06) + Math.sin(m.phase * 0.5) * 0.03;
-    mesh.bodyG.position.y = 0.95 + Math.abs(Math.sin(m.phase)) * 0.07 * swing;
-    mesh.headG.rotation.x = Math.sin(m.phase * 0.7) * 0.08 + (m.state === "chase" ? 0.12 : 0);
+    mesh.bodyG.rotation.x = (m.state === "chase" ? 0.22 : 0.06) + kb * 0.16 + Math.sin(m.phase * 0.5) * 0.03;
+    mesh.bodyG.position.y = 0.95 + Math.abs(Math.sin(m.phase)) * 0.07 * swing - kb * 0.09;
+    mesh.headG.rotation.x = Math.sin(m.phase * 0.7) * 0.08 + (m.state === "chase" ? 0.16 - kb * 0.1 : 0);
     mesh.headG.rotation.y = Math.sin(m.phase * 0.33) * (m.state === "chase" ? 0.06 : 0.3);
+    mesh.headG.rotation.z = Math.sin(m.phase) * 0.05 * kb;
+    // челюсть: в погоне приоткрыта и щёлкает, в блуждании иногда рычит
+    if (mesh.jaw) {
+      var chomp = Math.sin(time * 2.3 + m.phase) > 0.55 ? 0.16 : 0;
+      var jawTarget = m.state === "chase" ? 0.3 + chomp : (moveSpeed > 0.2 ? 0.1 : 0.04);
+      mesh.jaw.rotation.x += (jawTarget - mesh.jaw.rotation.x) * Math.min(1, dt * 10);
+    }
   }
 
   function updateMonsters(dt, time) {
@@ -1912,7 +2630,7 @@
               lastChaseToast = elapsed;
               showToast(m.type === "boss" ? "БОСС тебя заметил! Кидай кокосы и беги!" : "Монстр тебя заметил! БЕГИ!");
             }
-            if (m.roarCd <= 0) { sfx.roar(); m.roarCd = 5; }
+            if (m.roarCd <= 0) { sfx.roarAt(m); m.roarCd = 6; }
           }
           if (m.state !== "bossAim" && m.state !== "bossSlam") m.state = "chase";
           m.lastSeenX = p.x; m.lastSeenZ = p.z;
@@ -1950,7 +2668,7 @@
         if (m.type === "boss" && d < 5.2 * m.scale && m.seen && m.slamCd <= 0) {
           m.state = "bossAim";
           m.stateT = 0.6;
-          sfx.roar();
+          sfx.roarAt(m);
           if (elapsed - lastBossToast > 3) {
             lastBossToast = elapsed;
             showToast("БОСС ЗАМАХИВАЕТСЯ! Беги в сторону!");
@@ -1960,6 +2678,7 @@
         }
         m.loseT += dt;
         if (m.seen) m.loseT = 0;
+        if (m.seen && m.roarCd <= 0) { sfx.roarAt(m); m.roarCd = 7; }
         if (m.loseT > 3.2) {
           m.state = "search";
           m.searchT = 2.2;
@@ -2030,6 +2749,15 @@
       m.mesh.root.position.set(m.x, 0, m.z);
       m.mesh.root.rotation.y = m.yaw;
       animateMonster(m, dt, moving, time);
+
+      // пыль из-под лап при беге
+      if (moving > 0 && qualityHigh) {
+        m.dustT = (m.dustT === undefined ? 0 : m.dustT) - dt;
+        if (m.dustT <= 0) {
+          m.dustT = 0.16;
+          spawnBurst(m.x + rand(-0.3, 0.3), 0.14, m.z + rand(-0.3, 0.3), 0x9a8a72, 3);
+        }
+      }
 
       if (m.type !== "boss" && d < 1.9 * m.scale && m.attackCd <= 0 && p.invulnT <= 0 && state === "playing") {
         m.attackCd = 1.4;
@@ -2129,7 +2857,10 @@
     if (!p.grounded) {
       p.vy -= 11 * dt;
       p.jumpY += p.vy * dt;
-      if (p.jumpY <= 0) { p.jumpY = 0; p.vy = 0; p.grounded = true; }
+      if (p.jumpY <= 0) {
+        if (p.vy < -3.5) { p.landT = 0.22; p.landAmt = Math.min(0.17, -p.vy * 0.014); }
+        p.jumpY = 0; p.vy = 0; p.grounded = true;
+      }
     }
 
     var hSpeed = Math.sqrt(p.vx * p.vx + p.vz * p.vz);
@@ -2144,20 +2875,45 @@
 
     shake = Math.max(0, shake - dt * 1.6);
     var bobY = (moving && p.grounded) ? Math.abs(Math.sin(p.bobPhase)) * 0.055 : 0;
+    // проседание камеры при приземлении
+    var landDip = 0;
+    if (p.landT > 0) {
+      p.landT -= dt;
+      landDip = Math.sin((1 - Math.max(0, p.landT) / 0.22) * Math.PI) * (p.landAmt || 0.1);
+    }
     camera.position.set(
       p.x + rand(-1, 1) * shake * 0.14,
-      EYE + p.jumpY + bobY + rand(-1, 1) * shake * 0.08,
+      EYE + p.jumpY + bobY - landDip + rand(-1, 1) * shake * 0.08,
       p.z + rand(-1, 1) * shake * 0.14
     );
     camera.rotation.y = p.yaw;
     camera.rotation.x = p.pitch;
-    camera.rotation.z = (moving && p.grounded) ? Math.sin(p.bobPhase) * 0.008 : 0;
+    // наклон при стрейфе + покачивание при беге
+    var strafeLean = clamp(ix, -1, 1) * 0.028;
+    p.tiltSm = (p.tiltSm || 0) + (strafeLean - (p.tiltSm || 0)) * Math.min(1, dt * 8);
+    camera.rotation.z = ((moving && p.grounded) ? Math.sin(p.bobPhase) * 0.008 : 0) - p.tiltSm + (p.throwT > 0 ? 0.012 : 0);
+    // расширение поля зрения на спринте
+    var targetFov = sprinting ? 79 : 72;
+    if (Math.abs(camera.fov - targetFov) > 0.05) {
+      camera.fov += (targetFov - camera.fov) * Math.min(1, dt * 7);
+      camera.updateProjectionMatrix();
+    }
 
     if (armsGroup) {
       var pump = moving ? Math.sin(p.bobPhase) : Math.sin(elapsed * 1.7) * 0.25;
       var amp = sprinting ? 0.5 : 0.32;
       armL.rotation.x = 1.12 + pump * amp;
       armR.rotation.x = 1.12 - pump * amp;
+      // анимация броска кокоса: правая рука уходит вперёд-вверх
+      if (p.throwT > 0) {
+        p.throwT -= dt;
+        var tk = 1 - Math.max(0, p.throwT) / 0.3;
+        var tcurve = Math.sin(tk * Math.PI);
+        armR.rotation.x += tcurve * 1.35;
+        armsGroup.position.z = -0.78 - tcurve * 0.14;
+      } else {
+        armsGroup.position.z = -0.78;
+      }
       armsGroup.position.y = -0.52 + (moving ? Math.abs(Math.sin(p.bobPhase)) * 0.03 : Math.sin(elapsed * 1.7) * 0.008);
     }
 
@@ -2190,6 +2946,14 @@
   function collectBanana(b) {
     b.collected = true;
     b.group.visible = false;
+    // банан красиво улетает в лапу
+    try {
+      var flyMesh = makeBananaMesh(b.golden).group;
+      flyMesh.position.set(b.x, b.baseY, b.z);
+      flyMesh.scale.setScalar(0.7);
+      dynamicGroup.add(flyMesh);
+      flyers.push({ mesh: flyMesh, t: 0 });
+    } catch (e) {}
     levelBananaGot++;
     totalBananas++;
     var pts = Math.round((b.golden ? 120 : 50) * curDiff().scoreMul);
@@ -2253,6 +3017,61 @@
   }
 
   function updateAmbient(dt, time) {
+    windUniform.value = time;
+    if (MAT.pondTex) MAT.pondTex.offset.set(time * 0.012, time * 0.028);
+    if (MAT.fallTex) MAT.fallTex.offset.y = -time * 0.8;
+    updateAmbience(dt, time);
+    // дым вулкана поднимается и рассеивается
+    smokePuffs.forEach(function (sp) {
+      var cyc = (time * 0.13 + sp.phase * 0.17) % 1;
+      sp.sprite.position.y = 13 + cyc * 9;
+      sp.sprite.position.x += dt * 0.6;
+      if (sp.sprite.position.x > 36) sp.sprite.position.x = 27;
+      var ss = sp.baseScale * (0.6 + cyc * 1.15);
+      sp.sprite.scale.set(ss, ss, 1);
+      sp.sprite.material.opacity = 0.34 * (1 - cyc);
+    });
+    // туман у водопада дышит
+    mistSprites.forEach(function (ms) {
+      ms.sprite.material.opacity = 0.24 + Math.sin(time * 0.9 + ms.phase) * 0.1;
+      var msc = 1 + Math.sin(time * 0.6 + ms.phase) * 0.15;
+      ms.sprite.scale.set(3.4 * msc, 2.2 * msc, 1);
+    });
+    // птицы
+    birds.forEach(function (bd) {
+      var ba = time * bd.speed + bd.phase;
+      var bx = Math.cos(ba) * bd.radius, bz = Math.sin(ba) * bd.radius;
+      var by2 = bd.height + Math.sin(time * 0.7 + bd.phase) * 1.2;
+      var bvx = bx - bd.group.position.x, bvz = bz - bd.group.position.z;
+      if (bvx * bvx + bvz * bvz > 1e-6) bd.group.rotation.y = Math.atan2(bvx, bvz);
+      bd.group.position.set(bx, by2, bz);
+      var flap2 = Math.sin(time * bd.flapSpeed + bd.phase * 3) * 0.6;
+      bd.wingL.rotation.z = flap2;
+      bd.wingR.rotation.z = -flap2;
+    });
+    // летящие в лапу бананы
+    for (var fli = flyers.length - 1; fli >= 0; fli--) {
+      var flObj = flyers[fli];
+      flObj.t += dt / 0.38;
+      if (camera) {
+        var fv = new THREE.Vector3();
+        camera.getWorldDirection(fv);
+        var ftx = camera.position.x + fv.x * 0.55;
+        var fty = camera.position.y + fv.y * 0.55 - 0.3;
+        var ftz = camera.position.z + fv.z * 0.55;
+        var fmp = flObj.mesh.position;
+        var flerp = Math.min(1, dt * 9);
+        fmp.x += (ftx - fmp.x) * flerp;
+        fmp.y += (fty - fmp.y) * flerp + dt * 1.1;
+        fmp.z += (ftz - fmp.z) * flerp;
+      }
+      flObj.mesh.rotation.y += dt * 14;
+      flObj.mesh.rotation.x += dt * 6;
+      if (flObj.t >= 1) {
+        if (dynamicGroup) dynamicGroup.remove(flObj.mesh);
+        flyers.splice(fli, 1);
+      }
+    }
     bananas.forEach(function (b) {
       if (b.collected) return;
       b.group.rotation.y += dt * 2.2;
@@ -2324,6 +3143,43 @@
     updateProjectiles(dt);
     updateAmbient(dt, time);
     updateDanger(dt, time);
+    // красная дуга направления урона медленно гаснет
+    if (damageDirT > 0) {
+      damageDirT -= dt;
+      var ddEl3 = el["damage-dir"];
+      if (ddEl3) ddEl3.style.opacity = String(clamp(damageDirT / 0.45, 0, 1));
+    }
+    // появление босса: интро и полосы при его замахе
+    var bossM = null, bossAiming = false;
+    for (var bmi = 0; bmi < monsters.length; bmi++) {
+      if (monsters[bmi].type === "boss" && !monsters[bmi].dead) {
+        bossM = monsters[bmi];
+        if (bossM.state === "bossAim") bossAiming = true;
+        break;
+      }
+    }
+    if (bossM && !bossIntroShown && dist2d(bossM.x, bossM.z, player.x, player.z) < 24) {
+      bossIntroShown = true;
+      var biEl = el["boss-intro"];
+      if (biEl) {
+        biEl.classList.remove("hidden");
+        biEl.classList.remove("show");
+        void biEl.offsetWidth;
+        biEl.classList.add("show");
+        if (bossIntroTimer) clearTimeout(bossIntroTimer);
+        bossIntroTimer = setTimeout(function () {
+          biEl.classList.add("hidden");
+          biEl.classList.remove("show");
+        }, 2400);
+      }
+      sfx.roarAt(bossM);
+    }
+    var lbTop = el["letterbox-top"], lbBot = el["letterbox-bottom"];
+    if (lbTop && lbBot) {
+      var wantLb = bossAiming && state === "playing";
+      lbTop.classList.toggle("show", wantLb);
+      lbBot.classList.toggle("show", wantLb);
+    }
     drawMinimap(time);
   }
 
@@ -2619,9 +3475,27 @@
   function loop(ts) {
     requestAnimationFrame(loop);
     var now = ts / 1000;
-    var dt = Math.min(0.05, lastTs ? now - lastTs : 0.016);
+    var rawDt = lastTs ? now - lastTs : 0.016;
+    var dt = Math.min(0.05, rawDt);
     lastTs = now;
     var time = now;
+    // микро-стоп времени в момент попадания кокосом
+    if (hitStopT > 0) { hitStopT -= rawDt; dt *= 0.22; }
+    // автокачество: если телефон не тянет — сами понижаем графику
+    if (state === "playing" && qualityHigh && !perfToastShown && rawDt > 0) {
+      perfAccum += rawDt;
+      perfFrames++;
+      perfStep += rawDt;
+      if (perfStep >= 2.5) {
+        var avgFps = perfFrames / Math.max(0.001, perfAccum);
+        perfStep = 0; perfAccum = 0; perfFrames = 0;
+        if (avgFps < 42) {
+          perfToastShown = true;
+          applyQuality(false);
+          showToast("Графика снижена автоматически, чтобы игра не лагала");
+        }
+      }
+    }
 
     if (state === "playing") {
       updateGame(dt, time);
