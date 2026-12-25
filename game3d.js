@@ -324,8 +324,8 @@
   var hitStopT = 0;
   var bossIntroShown = false, bossIntroTimer = null;
   var windUniform = { value: 0 };
-  var perfStep = 0, perfAccum = 0, perfFrames = 0, perfToastShown = false;
-  var smokePuffs = [], mistSprites = [], birds = [], flyers = [];
+  var perfStep = 0, perfAccum = 0, perfFrames = 0, perfToastShown = false, perfStage = 0;
+  var smokePuffs = [], mistSprites = [], birds = [], flyers = [], shafts = [];
   var heartbeatT = 0, lastChaseToast = -10, lastBossToast = -10;
   var clouds = [];
   var bossAlive = null;
@@ -597,6 +597,50 @@
     return new THREE.CanvasTexture(c);
   }
 
+  // Ветер в кронах: вершинный шейдер покачивает листву по мировой позиции
+  function patchWind(mat, amp) {
+    mat.onBeforeCompile = function (shader) {
+      shader.uniforms.uWindTime = windUniform;
+      shader.vertexShader = "uniform float uWindTime;\n" + shader.vertexShader.replace("#include <begin_vertex>", [
+        "#include <begin_vertex>",
+        "vec4 wwp = modelMatrix * vec4(position, 1.0);",
+        "#ifdef USE_INSTANCING",
+        "wwp = modelMatrix * instanceMatrix * vec4(position, 1.0);",
+        "#endif",
+        "float leafBand = smoothstep(2.2, 6.5, wwp.y);",
+        "float leafPh = wwp.x * 0.32 + wwp.z * 0.25;",
+        "float leafSway = sin(uWindTime * 1.35 + leafPh) + 0.5 * sin(uWindTime * 2.6 + leafPh * 1.6);",
+        "transformed.x += leafSway * " + amp.toFixed(3) + " * leafBand;",
+        "transformed.z += leafSway * " + (amp * 0.6).toFixed(3) + " * leafBand;"
+      ].join("\n"));
+    };
+    mat.customProgramCacheKey = function () { return "windleaf" + amp; };
+  }
+
+  // Градиент для лучей света: яркий сверху, сходит на нет вниз и по краям
+  function shaftTexture() {
+    var c = document.createElement("canvas");
+    c.width = 64; c.height = 256;
+    var g = c.getContext("2d");
+    var grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0, "rgba(255,255,255,0.85)");
+    grad.addColorStop(0.55, "rgba(255,255,255,0.35)");
+    grad.addColorStop(1, "rgba(255,255,255,0)");
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 64, 256);
+    g.globalCompositeOperation = "destination-in";
+    var grad2 = g.createLinearGradient(0, 0, 64, 0);
+    grad2.addColorStop(0, "rgba(255,255,255,0)");
+    grad2.addColorStop(0.5, "rgba(255,255,255,1)");
+    grad2.addColorStop(1, "rgba(255,255,255,0)");
+    g.fillStyle = grad2;
+    g.fillRect(0, 0, 64, 256);
+    var tex = new THREE.CanvasTexture(c);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.ClampToEdgeWrapping;
+    return tex;
+  }
+
   function initMaterials() {
     function groundMat(kind) {
       var tex = groundTexture(kind);
@@ -664,6 +708,7 @@
       transparent: true, opacity: 0.88
     });
     MAT.fallTex = waterfallTexture();
+    MAT.shaftTex = shaftTexture();
     MAT.waterfall = new THREE.MeshBasicMaterial({
       map: MAT.fallTex, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false
     });
@@ -674,6 +719,23 @@
       new THREE.MeshBasicMaterial({ color: 0x6db3ff, side: THREE.DoubleSide }),
       new THREE.MeshBasicMaterial({ color: 0xffd23f, side: THREE.DoubleSide })
     ];
+    // HD-чёткость текстур под острым углом зрения (анизотропная фильтрация)
+    try {
+      var maxAniso = 4;
+      if (renderer && renderer.capabilities && renderer.capabilities.getMaxAnisotropy) {
+        maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+      }
+      [MAT.ground.grass, MAT.ground.sand, MAT.ground.dark, MAT.ground.lava,
+       MAT.wall.stone, MAT.bark, MAT.leafA, MAT.rock, MAT.fur].forEach(function (m) {
+        if (m && m.map) { m.map.anisotropy = maxAniso; m.map.needsUpdate = true; }
+      });
+      if (MAT.pondTex) { MAT.pondTex.anisotropy = maxAniso; MAT.pondTex.needsUpdate = true; }
+    } catch (e) {}
+    // кроны и кусты дышат на ветру
+    patchWind(MAT.leafA, 0.055);
+    patchWind(MAT.leafB, 0.055);
+    patchWind(MAT.leafC, 0.055);
+    patchWind(MAT.border.jungle, 0.04);
   }
 
   // ---------------- Three: инициализация ----------------
@@ -830,6 +892,7 @@
 
   function applyQuality(high) {
     qualityHigh = !!high;
+    if (high) { perfStage = 0; perfToastShown = false; perfStep = 0; perfAccum = 0; perfFrames = 0; }
     settings.quality = high ? "high" : "low";
     saveSettings();
     if (!renderer) return;
@@ -859,7 +922,7 @@
     }
     circleColliders = []; wallColliders = []; trees = [];
     tufts = []; flames = []; lavaPools = []; butterflies = []; fxLights = []; clouds = [];
-    smokePuffs = []; mistSprites = []; birds = [];
+    smokePuffs = []; mistSprites = []; birds = []; shafts = [];
     worldGroup = new THREE.Group();
     scene.add(worldGroup);
 
@@ -907,6 +970,22 @@
       circleColliders.push({ x: x, z: z, r: r });
       trees.push({ x: x, z: z });
       placedPts.push({ x: x, z: z });
+    }
+    // объёмный луч света (аддитивный конус с градиентом)
+    function makeLightShaft(x, z, topY, height, radius, color, tilt, baseOpacity) {
+      var geo = new THREE.CylinderGeometry(radius * 0.5, radius, height, 12, 1, true);
+      var mat = new THREE.MeshBasicMaterial({
+        map: MAT.shaftTex, color: color, transparent: true, opacity: baseOpacity,
+        blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false
+      });
+      var m = new THREE.Mesh(geo, mat);
+      m.position.set(x, topY - height / 2, z);
+      m.rotation.z = tilt;
+      m.userData.noShadow = true;
+      m.userData.noCast = true;
+      m.userData.shaft = true;
+      worldGroup.add(m);
+      shafts.push({ mesh: m, mat: mat, base: baseOpacity, phase: rand(0, 9) });
     }
     // горы на горизонте (в пещере скрыты туманом)
     for (var mi2 = 0; mi2 < 9; mi2++) {
@@ -1058,6 +1137,21 @@
       landmarkSpot(15, -17, 1.8);
     }
 
+    // лучи света по локациям
+    if (loc.id === "cave") {
+      makeLightShaft(15, -17, 9.5, 9, 1.7, 0x9feaff, 0.16, 0.20);
+      makeLightShaft(-2, 3, 10, 10, 2.2, 0xbfe9ff, -0.1, 0.13);
+      makeLightShaft(-16, 12, 10, 10, 1.8, 0xc9a8ff, 0.12, 0.15);
+    } else if (loc.id === "ruins") {
+      makeLightShaft(13, 11, 11, 11, 2.0, 0xffc98a, 0.32, 0.15);
+      makeLightShaft(-12, -10, 11, 11, 2.4, 0xffb877, 0.28, 0.12);
+    } else if (loc.id === "jungle") {
+      makeLightShaft(6, -6, 10, 10, 2.0, 0xeaffd0, 0.3, 0.11);
+      makeLightShaft(-14, 12, 10, 10, 1.7, 0xd8ffc8, 0.36, 0.10);
+    } else if (loc.id === "volcano") {
+      makeLightShaft(24, -24, 12, 12, 2.6, 0xff9a4d, 0.2, 0.10);
+    }
+
     // Пучок листьев: несколько сплющенных сфер вокруг точки
     function makeCanopy(cx, cy, cz, spread, mat) {
       var g = new THREE.Group();
@@ -1184,6 +1278,51 @@
       worldGroup.add(rock);
       circleColliders.push({ x: spot.x, z: spot.z, r: s * 0.95 });
       placedPts.push(spot);
+    }
+
+    // упавшие брёвна (можно спрятаться за ними)
+    if (loc.id === "jungle" || loc.id === "ruins") {
+      var logCount = loc.id === "jungle" ? 6 : 4;
+      for (i = 0; i < logCount; i++) {
+        var lgLen = rand(3, 5);
+        var lgSpot = null;
+        for (var lt = 0; lt < 60 && !lgSpot; lt++) {
+          var lx = rand(-26, 26), lz = rand(-26, 26);
+          if (farEnough(lx, lz, lgLen / 2 + 2.2)) lgSpot = { x: lx, z: lz };
+        }
+        if (!lgSpot) continue;
+        var alongXLog = Math.random() < 0.5;
+        var logG = new THREE.Group();
+        var logMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.38, lgLen, 10), MAT.bark);
+        logMesh.rotation.z = Math.PI / 2;
+        logMesh.position.y = 0.36;
+        logMesh.userData.log = true;
+        logG.add(logMesh);
+        [-1, 1].forEach(function (endSide) {
+          var capEnd = new THREE.Mesh(new THREE.CircleGeometry(0.34, 12), MAT.tuftDry);
+          capEnd.position.set(endSide * lgLen / 2, 0.36, 0);
+          capEnd.rotation.y = endSide > 0 ? Math.PI / 2 : -Math.PI / 2;
+          capEnd.userData.noShadow = true;
+          logG.add(capEnd);
+        });
+        for (var lm2 = 0; lm2 < 3; lm2++) {
+          var logMoss = new THREE.Mesh(new THREE.SphereGeometry(rand(0.3, 0.55), 8, 6), MAT.leafC);
+          logMoss.position.set(rand(-lgLen / 2 + 0.4, lgLen / 2 - 0.4), 0.68, rand(-0.15, 0.15));
+          logMoss.scale.y = 0.4;
+          logMoss.userData.noShadow = true;
+          logG.add(logMoss);
+        }
+        if (!alongXLog) logG.rotation.y = Math.PI / 2;
+        logG.position.set(lgSpot.x, 0, lgSpot.z);
+        worldGroup.add(logG);
+        var halfL = lgLen / 2, halfT = 0.45;
+        wallColliders.push(alongXLog ? {
+          minX: lgSpot.x - halfL, maxX: lgSpot.x + halfL, minZ: lgSpot.z - halfT, maxZ: lgSpot.z + halfT
+        } : {
+          minX: lgSpot.x - halfT, maxX: lgSpot.x + halfT, minZ: lgSpot.z - halfL, maxZ: lgSpot.z + halfL
+        });
+        placedPts.push(lgSpot);
+      }
     }
 
     // стены руин/скал
@@ -1657,6 +1796,13 @@
     var bodyG = new THREE.Group();
     bodyG.position.y = 0.95;
     root.add(bodyG);
+    // контактная тень под монстром (земля не «плывёт» под ногами)
+    var contactShadow = new THREE.Mesh(new THREE.CircleGeometry(0.95, 18), MAT.shadowBlob);
+    contactShadow.rotation.x = -Math.PI / 2;
+    contactShadow.position.y = 0.03;
+    contactShadow.userData.noShadow = true;
+    contactShadow.userData.contactShadow = true;
+    root.add(contactShadow);
 
     var torso = new THREE.Mesh(new THREE.SphereGeometry(0.62, 16, 13), bodyMat);
     torso.position.y = 0.52;
@@ -1859,7 +2005,7 @@
 
   function makeExitMesh() {
     var g = new THREE.Group();
-    var ringMat = new THREE.MeshLambertMaterial({ color: 0x8a8271, emissive: 0x000000 });
+    var ringMat = new THREE.MeshPhongMaterial({ color: 0x9a8f78, emissive: 0x000000, specular: 0xffe9a8, shininess: 55 });
     [-1.9, 1.9].forEach(function (px) {
       var pillar = new THREE.Mesh(new THREE.BoxGeometry(0.85, 4.4, 0.85), MAT.wall.stone);
       pillar.position.set(px, 2.2, 0);
@@ -3031,6 +3177,10 @@
       sp.sprite.scale.set(ss, ss, 1);
       sp.sprite.material.opacity = 0.34 * (1 - cyc);
     });
+    // лучи света мягко «дышат»
+    shafts.forEach(function (sh) {
+      sh.mat.opacity = sh.base * (0.78 + 0.22 * Math.sin(time * 0.6 + sh.phase));
+    });
     // туман у водопада дышит
     mistSprites.forEach(function (ms) {
       ms.sprite.material.opacity = 0.24 + Math.sin(time * 0.9 + ms.phase) * 0.1;
@@ -3490,9 +3640,17 @@
         var avgFps = perfFrames / Math.max(0.001, perfAccum);
         perfStep = 0; perfAccum = 0; perfFrames = 0;
         if (avgFps < 42) {
-          perfToastShown = true;
-          applyQuality(false);
-          showToast("Графика снижена автоматически, чтобы игра не лагала");
+          if (perfStage === 0) {
+            // этап 1: мягкое снижение разрешения, тени остаются
+            perfStage = 1;
+            if (renderer) renderer.setPixelRatio(1.25);
+            showToast("Разрешение снижено, чтобы не лагало");
+          } else {
+            // этап 2: полная быстрая графика
+            perfToastShown = true;
+            applyQuality(false);
+            showToast("Графика снижена автоматически, чтобы игра не лагала");
+          }
         }
       }
     }
@@ -3552,6 +3710,8 @@
     get stars() { return progress.stars.slice(); },
     get quality() { return settings.quality; },
     throwCoconut: function () { tryThrow(); },
+    scene: function () { return scene; },
+    get perfStage() { return perfStage; },
     selectLocation: function (i) { selectLocation(i, null); }
   };
 })();
