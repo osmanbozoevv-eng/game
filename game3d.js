@@ -43,11 +43,11 @@
   var LOCATIONS = [
     {
       id: "forest", name: "Ночной лес", desc: "Луна, башня и тёмные сосны", bananas: 6, monsters: 1,
-      leafy: 40, bare: 10, stalag: 0, walls: 6, rocks: 14, columns: 0, tufts: 70, flowers: 0,
+      leafy: 46, bare: 14, stalag: 0, walls: 6, rocks: 16, columns: 0, tufts: 0, flowers: 0,
       ground: "grass", wall: "stone", border: "forest", decor: "pond",
-      skyTop: 0x0a1526, skyBottom: 0x33455e, fog: 0x1a2736, fogNear: 9, fogFar: 48,
-      hemiSky: 0x8fb0d8, hemiGround: 0x1c2f22, hemiInt: 0.55, sun: 0xbdd2f2, sunInt: 0.6, sunTint: 0xdfe9ff,
-      monsterSpeedMul: 1.0, lantern: false, butterflies: true,
+      skyTop: 0x030811, skyBottom: 0x0e1c30, fog: 0x0a141f, fogNear: 4.5, fogFar: 38,
+      hemiSky: 0x5f7fa8, hemiGround: 0x0a140e, hemiInt: 0.38, sun: 0xaec6e8, sunInt: 0.45, sunTint: 0xd8e6fa,
+      monsterSpeedMul: 1.0, lantern: true, butterflies: false,
       pMode: "float", pColor: 0xcfe4ff, pSize: 0.12, pOpacity: 0.7, pAdd: true
     },
     {
@@ -55,7 +55,7 @@
       leafy: 0, bare: 0, stalag: 0, walls: 10, rocks: 6, columns: 14, tufts: 0, flowers: 0,
       ground: "concrete", wall: "hall", border: "hall", decor: "lights",
       skyTop: 0x0a0c0e, skyBottom: 0x14181c, fog: 0x11151a, fogNear: 7, fogFar: 50,
-      hemiSky: 0x9fb4c4, hemiGround: 0x1a1c1e, hemiInt: 0.5, sun: 0xd6dee6, sunInt: 0.35, sunTint: 0xffffff,
+      hemiSky: 0x9fb4c4, hemiGround: 0x1a1c1e, hemiInt: 0.42, sun: 0xd6dee6, sunInt: 0.35, sunTint: 0xffffff,
       monsterSpeedMul: 1.05, lantern: false, butterflies: false,
       pMode: "float", pColor: 0xd8e4ee, pSize: 0.09, pOpacity: 0.5, pAdd: true
     },
@@ -73,7 +73,7 @@
       leafy: 0, bare: 0, stalag: 0, walls: 8, rocks: 8, columns: 6, tufts: 0, flowers: 0,
       ground: "concrete", wall: "lab", border: "lab", decor: "lava",
       skyTop: 0x06100e, skyBottom: 0x10201c, fog: 0x0c1714, fogNear: 6, fogFar: 44,
-      hemiSky: 0xa8d8c8, hemiGround: 0x14201c, hemiInt: 0.55, sun: 0xcfe8dd, sunInt: 0.4, sunTint: 0xd8ffe9,
+      hemiSky: 0xa8d8c8, hemiGround: 0x14201c, hemiInt: 0.45, sun: 0xcfe8dd, sunInt: 0.4, sunTint: 0xd8ffe9,
       monsterSpeedMul: 1.1, lantern: false, butterflies: false,
       pMode: "fall", pColor: 0x9fe8c8, pSize: 0.1, pOpacity: 0.65, pAdd: false
     }
@@ -335,7 +335,7 @@
   var clouds = [];
   var bossAlive = null;
 
-  var renderer, scene, camera, sunLight, hemiLight, lanternLight, sunSprite, skyMesh, skyGeo;
+  var renderer, scene, camera, sunLight, hemiLight, lanternLight, sunSprite, skyMesh, skyGeo, moonSprite, starPoints;
   var armsGroup, armL, armR, dynamicGroup, worldGroup;
   var ambientPts = null, ambientGeo = null, ambientSpeeds = null, ambientMode = "float";
   var minimapBase = null;
@@ -357,7 +357,7 @@
   function groundTexture(kind) {
     return makeCanvasTexture(1024, function (g, s) {
       var palettes = {
-        grass: ["#4c7f36", "#426e2f", "#578c3f", "#5d9a45", "#3a6629"],
+        grass: ["#1d3020", "#182a1b", "#223824", "#29422a", "#132216"],
         sand: ["#c2a15c", "#b08d4c", "#d1b06a", "#a98444", "#cbb276"],
         dark: ["#4a4d52", "#3a3d44", "#5a5e66", "#33363d", "#565b63"],
         lava: ["#2b2320", "#1e1917", "#3d2f28", "#241d1a", "#45352a"],
@@ -385,11 +385,18 @@
         g.lineWidth = 2; g.lineCap = "round";
         for (var j = 0; j < 2800; j++) {
           var x = rand(0, s), y = rand(0, s);
-          g.strokeStyle = ["#6db355", "#7fc267", "#54863c", "#8fd07a"][randInt(0, 3)];
+          g.strokeStyle = ["#2f5527", "#3d6832", "#26471f", "#4a7539"][randInt(0, 3)];
           g.beginPath(); g.moveTo(x, y); g.lineTo(x + rand(-7, 7), y - rand(7, 18)); g.stroke();
         }
+        // мокрые лунные блики на земле
+        for (var t2 = 0; t2 < 46; t2++) {
+          g.fillStyle = "rgba(150,180,215," + rand(0.04, 0.13) + ")";
+          g.beginPath();
+          g.ellipse(rand(0, s), rand(0, s), rand(8, 30), rand(2, 6), rand(0, 3), 0, Math.PI * 2);
+          g.fill();
+        }
         for (var t = 0; t < 26; t++) {
-          g.fillStyle = "rgba(90,70,40,0.5)";
+          g.fillStyle = "rgba(70,52,30,0.55)";
           g.beginPath(); g.ellipse(rand(0, s), rand(0, s), rand(3, 9), rand(2, 5), rand(0, 3), 0, Math.PI * 2); g.fill();
         }
       } else if (kind === "sand") {
@@ -559,14 +566,14 @@
     return makeCanvasTexture(512, function (g, s) {
       g.fillStyle = "#b9b9b9"; g.fillRect(0, 0, s, s);
       g.lineCap = "round";
-      for (var i = 0; i < 2600; i++) {
+      for (var i = 0; i < 4400; i++) {
         var x = rand(0, s), y = rand(0, s);
         var shade = randInt(0, 3);
         g.strokeStyle = ["#8f8f8f", "#d4d4d4", "#a5a5a5", "#e2e2e2"][shade];
-        g.lineWidth = rand(1.6, 3.6);
+        g.lineWidth = rand(1.8, 4.2);
         g.beginPath();
         g.moveTo(x, y);
-        g.lineTo(x + rand(-5, 5), y + rand(12, 30));
+        g.lineTo(x + rand(-5, 5), y + rand(16, 38));
         g.stroke();
       }
       for (var p = 0; p < 40; p++) {
@@ -702,6 +709,187 @@
     return tex;
   }
 
+  // Хвоя с прозрачным фоном: рваный силуэт еловых «юбок» вместо гладких конусов
+  function pineNeedleTexture() {
+    var c = document.createElement("canvas");
+    c.width = 512; c.height = 512;
+    var g = c.getContext("2d");
+    g.clearRect(0, 0, 512, 512);
+    g.lineCap = "round";
+    var darks = ["#14261a", "#1b3520", "#25452a", "#2f522f", "#1e3a22"];
+    for (var i = 0; i < 1600; i++) {
+      var x = rand(0, 512), y = rand(-10, 512);
+      g.strokeStyle = darks[randInt(0, darks.length - 1)];
+      g.lineWidth = rand(1.6, 3.4);
+      g.beginPath();
+      g.moveTo(x, y);
+      g.quadraticCurveTo(x + rand(-5, 5), y + rand(8, 20), x + rand(-9, 9), y + rand(17, 44));
+      g.stroke();
+    }
+    for (var b = 0; b < 90; b++) {
+      var bx = rand(0, 512), by = rand(0, 512), ba = rand(0, Math.PI * 2), bl = rand(28, 70);
+      g.strokeStyle = "rgba(38,28,18,0.85)";
+      g.lineWidth = rand(2, 4);
+      g.beginPath(); g.moveTo(bx, by);
+      g.lineTo(bx + Math.cos(ba) * bl, by + Math.sin(ba) * bl);
+      g.stroke();
+    }
+    for (var hl = 0; hl < 280; hl++) {
+      var hx = rand(0, 512), hy = rand(0, 512);
+      g.strokeStyle = "rgba(110,160,90," + rand(0.25, 0.55) + ")";
+      g.lineWidth = rand(1.1, 2);
+      g.beginPath(); g.moveTo(hx, hy);
+      g.lineTo(hx + rand(-4, 4), hy + rand(8, 20));
+      g.stroke();
+    }
+    var tex = new THREE.CanvasTexture(c);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(5, 2);
+    tex.encoding = THREE.sRGBEncoding;
+    return tex;
+  }
+
+  // Листья с прозрачным фоном для «карточек» крон и кустов
+  function leafCardTexture() {
+    var c = document.createElement("canvas");
+    c.width = 512; c.height = 512;
+    var g = c.getContext("2d");
+    g.clearRect(0, 0, 512, 512);
+    g.lineCap = "round";
+    for (var tw = 0; tw < 46; tw++) {
+      var tx = rand(0, 512), ty = rand(0, 512);
+      g.strokeStyle = "rgba(52,38,24,0.8)";
+      g.lineWidth = rand(1.5, 3);
+      g.beginPath(); g.moveTo(tx, ty);
+      g.lineTo(tx + rand(-60, 60), ty + rand(-60, 60));
+      g.stroke();
+    }
+    var greens = ["#2a4f27", "#355f2f", "#40693a", "#4f7d40", "#243f21"];
+    for (var i = 0; i < 320; i++) {
+      var x = rand(0, 512), y = rand(0, 512);
+      var len = rand(26, 68), wid = len * rand(0.34, 0.48), ang = rand(0, Math.PI * 2);
+      g.save();
+      g.translate(x, y); g.rotate(ang);
+      g.fillStyle = greens[randInt(0, greens.length - 1)];
+      g.beginPath(); g.ellipse(0, 0, len / 2, wid / 2, 0, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = "rgba(18,36,16,0.6)"; g.lineWidth = 1.6;
+      g.beginPath(); g.moveTo(-len / 2, 0); g.lineTo(len / 2, 0); g.stroke();
+      g.restore();
+    }
+    for (var hl2 = 0; hl2 < 60; hl2++) {
+      g.fillStyle = "rgba(140,190,110," + rand(0.3, 0.6) + ")";
+      g.beginPath();
+      g.ellipse(rand(0, 512), rand(0, 512), rand(6, 15), rand(3, 8), rand(0, 3), 0, Math.PI * 2);
+      g.fill();
+    }
+    var tex = new THREE.CanvasTexture(c);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.encoding = THREE.sRGBEncoding;
+    return tex;
+  }
+
+  // Луна: диск с кратерами, тенью терминатора и мягким ореолом
+  function moonTexture() {
+    var c = document.createElement("canvas");
+    c.width = 256; c.height = 256;
+    var g = c.getContext("2d");
+    g.clearRect(0, 0, 256, 256);
+    var glow = g.createRadialGradient(128, 128, 70, 128, 128, 128);
+    glow.addColorStop(0, "rgba(190,214,245,0.5)");
+    glow.addColorStop(0.6, "rgba(160,190,230,0.16)");
+    glow.addColorStop(1, "rgba(160,190,230,0)");
+    g.fillStyle = glow;
+    g.fillRect(0, 0, 256, 256);
+    var disc = g.createRadialGradient(105, 100, 10, 128, 128, 76);
+    disc.addColorStop(0, "#f6f9ff");
+    disc.addColorStop(0.7, "#d3dfef");
+    disc.addColorStop(1, "#a9bcd6");
+    g.fillStyle = disc;
+    g.beginPath(); g.arc(128, 128, 74, 0, Math.PI * 2); g.fill();
+    g.save();
+    g.beginPath(); g.arc(128, 128, 74, 0, Math.PI * 2); g.clip();
+    for (var cr = 0; cr < 16; cr++) {
+      var ca = rand(0, Math.PI * 2), cd = rand(0, 58);
+      var cx5 = 128 + Math.cos(ca) * cd, cy5 = 128 + Math.sin(ca) * cd;
+      g.fillStyle = "rgba(115,135,165," + rand(0.18, 0.38) + ")";
+      g.beginPath(); g.arc(cx5, cy5, rand(3, 12), 0, Math.PI * 2); g.fill();
+    }
+    var term = g.createLinearGradient(40, 0, 190, 0);
+    term.addColorStop(0, "rgba(35,50,75,0.34)");
+    term.addColorStop(0.55, "rgba(35,50,75,0)");
+    g.fillStyle = term;
+    g.fillRect(40, 40, 170, 176);
+    g.restore();
+    g.strokeStyle = "rgba(240,248,255,0.75)";
+    g.lineWidth = 2;
+    g.beginPath(); g.arc(128, 128, 73, 0, Math.PI * 2); g.stroke();
+    return new THREE.CanvasTexture(c);
+  }
+
+  // Слияние геометрий в один меш: тяжёлая детализация деревьев без тысячи вызовов отрисовки
+  function hash3(x, y, z) {
+    var s = Math.sin(x * 12.9898 + y * 78.233 + z * 37.719) * 43758.5453;
+    return s - Math.floor(s);
+  }
+  function matAt(x, y, z, rx, ry, rz, sx, sy, sz) {
+    var sc = sx === undefined ? 1 : sx;
+    var m = new THREE.Matrix4();
+    m.compose(
+      new THREE.Vector3(x, y, z),
+      new THREE.Quaternion().setFromEuler(new THREE.Euler(rx || 0, ry || 0, rz || 0)),
+      new THREE.Vector3(sc, sy === undefined ? sc : sy, sz === undefined ? sc : sz)
+    );
+    return m;
+  }
+  function mergeTransformed(parts) {
+    var pos = [], nor = [], uv = [];
+    parts.forEach(function (p) {
+      var g = p.geo.index ? p.geo.toNonIndexed() : p.geo.clone();
+      if (p.matrix) g.applyMatrix4(p.matrix);
+      var pa = g.getAttribute("position"), na = g.getAttribute("normal"), ua = g.getAttribute("uv");
+      for (var i = 0; i < pa.count; i++) {
+        pos.push(pa.getX(i), pa.getY(i), pa.getZ(i));
+        if (na) nor.push(na.getX(i), na.getY(i), na.getZ(i)); else nor.push(0, 1, 0);
+        if (ua) uv.push(ua.getX(i), ua.getY(i)); else uv.push(0, 0);
+      }
+    });
+    var geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    geo.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3));
+    geo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+    return geo;
+  }
+  function jitterGeo(geo, amt, freq) {
+    var p = geo.getAttribute("position");
+    for (var i = 0; i < p.count; i++) {
+      var x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+      var lxz = Math.sqrt(x * x + z * z);
+      if (lxz > 0.001) {
+        var s = 1 + (hash3(x * freq, y * freq, z * freq) - 0.5) * amt;
+        p.setX(i, x * s); p.setZ(i, z * s);
+      }
+      p.setY(i, y + (hash3(y * freq + 9.3, z * freq, x * freq) - 0.5) * amt * 0.4);
+    }
+    geo.computeVertexNormals();
+    return geo;
+  }
+  function makeRockGeo(r) {
+    var geo = new THREE.IcosahedronGeometry(r, 1);
+    var p = geo.getAttribute("position");
+    var v = new THREE.Vector3();
+    for (var i = 0; i < p.count; i++) {
+      v.fromBufferAttribute(p, i);
+      var s = 1 + (hash3(v.x * 2.7 + 4.1, v.y * 2.7, v.z * 2.7) - 0.5) * 0.62;
+      v.multiplyScalar(s);
+      p.setXYZ(i, v.x, v.y, v.z);
+    }
+    var g2 = geo.index ? geo.toNonIndexed() : geo;
+    g2.computeVertexNormals();
+    return g2;
+  }
+
   // Витринная фиолетовая обезьяна в главном меню (сидит на постаменте в центре сцены)
   function buildShowGroup() {
     showGroup = new THREE.Group();
@@ -709,6 +897,20 @@
     var pedestal = new THREE.Mesh(new THREE.CylinderGeometry(1.7, 1.95, 0.4, 20), MAT.wall.hall);
     pedestal.position.y = 0.2;
     showGroup.add(pedestal);
+    var trim = new THREE.Mesh(new THREE.TorusGeometry(1.72, 0.06, 8, 28), MAT.bananaGold);
+    trim.rotation.x = Math.PI / 2;
+    trim.position.y = 0.38;
+    trim.userData.noCast = true;
+    showGroup.add(trim);
+    var keyLight = new THREE.PointLight(0xdfeaff, 1.15, 16, 1);
+    keyLight.position.set(2.6, 3.6, 3.2);
+    showGroup.add(keyLight);
+    var rimLight = new THREE.PointLight(0x8b3ff5, 0.9, 14, 1);
+    rimLight.position.set(-2.4, 2.2, -2.6);
+    showGroup.add(rimLight);
+    var warmLight = new THREE.PointLight(0xffc478, 0.5, 10, 1);
+    warmLight.position.set(-2.8, 1.2, 2.4);
+    showGroup.add(warmLight);
     var deco = makeMonsterMesh(0x8b3ff5, "gorilla");
     deco.root.scale.setScalar(1.12);
     deco.root.position.y = 0.4;
@@ -766,6 +968,7 @@
       concreteDark: groundMat("concreteDark")
     };
     var stoneTex = stoneTexture();
+    stoneTex.repeat.set(2, 2);
     function wallMat(tint) {
       return new THREE.MeshPhongMaterial({ specular: 0x000000, shininess: 0, map: stoneTex, bumpMap: stoneTex, bumpScale: 0.7, color: tint });
     }
@@ -776,8 +979,10 @@
       lab: wallMat(0x8fa8a0)
     };
     var leafTex = leafTexture();
+    MAT.pineTex = pineNeedleTexture();
+    MAT.leafCardTex = leafCardTexture();
     MAT.border = {
-      forest: new THREE.MeshPhongMaterial({ specular: 0x000000, shininess: 0, map: leafTex, bumpMap: leafTex, bumpScale: 0.4, color: 0x9fc48f }),
+      forest: new THREE.MeshPhongMaterial({ specular: 0x000000, shininess: 0, map: leafTex, bumpMap: leafTex, bumpScale: 0.4, color: 0x4d6448 }),
       hall: new THREE.MeshLambertMaterial({ color: 0x3a4046 }),
       corridor: new THREE.MeshLambertMaterial({ color: 0x2c2c30 }),
       lab: new THREE.MeshLambertMaterial({ color: 0x24382f })
@@ -786,11 +991,13 @@
     MAT.bark = new THREE.MeshPhongMaterial({ specular: 0x000000, shininess: 0, map: barkTex, bumpMap: barkTex, bumpScale: 0.9 });
     MAT.leafA = new THREE.MeshPhongMaterial({ specular: 0x000000, shininess: 0, map: leafTex, bumpMap: leafTex, bumpScale: 0.45, color: 0xffffff });
     MAT.leafB = new THREE.MeshPhongMaterial({ specular: 0x000000, shininess: 0, map: leafTex, bumpMap: leafTex, bumpScale: 0.45, color: 0xcdf0c0 });
-    MAT.leafC = new THREE.MeshPhongMaterial({ specular: 0x000000, shininess: 0, map: leafTex, bumpMap: leafTex, bumpScale: 0.45, color: 0x9fd48e });
+    MAT.leafC = new THREE.MeshPhongMaterial({ specular: 0x000000, shininess: 0, map: leafTex, bumpMap: leafTex, bumpScale: 0.45, color: 0x6d8763 });
+    MAT.pineNeedle = new THREE.MeshPhongMaterial({ specular: 0x0a0f0a, shininess: 6, map: MAT.pineTex, side: THREE.DoubleSide, alphaTest: 0.42, color: 0xc4cfbc });
+    MAT.leafCard = new THREE.MeshPhongMaterial({ specular: 0x0a0f0a, shininess: 6, map: MAT.leafCardTex, side: THREE.DoubleSide, alphaTest: 0.45, color: 0xbcc9b2 });
     MAT.tuftDry = new THREE.MeshLambertMaterial({ color: 0xa8905a });
-    MAT.rock = new THREE.MeshPhongMaterial({ specular: 0x000000, shininess: 0, map: stoneTex, bumpMap: stoneTex, bumpScale: 0.6, color: 0xb8b8ae });
-    MAT.rockDark = new THREE.MeshPhongMaterial({ specular: 0x000000, shininess: 0, map: stoneTex, bumpMap: stoneTex, bumpScale: 0.6, color: 0x5a606c });
-    MAT.mountain = new THREE.MeshLambertMaterial({ color: 0x74879a });
+    MAT.rock = new THREE.MeshPhongMaterial({ specular: 0x000000, shininess: 0, map: stoneTex, bumpMap: stoneTex, bumpScale: 0.6, color: 0x9aa294, flatShading: true });
+    MAT.rockDark = new THREE.MeshPhongMaterial({ specular: 0x000000, shininess: 0, map: stoneTex, bumpMap: stoneTex, bumpScale: 0.6, color: 0x4c545e, flatShading: true });
+    MAT.mountain = new THREE.MeshLambertMaterial({ color: 0x232f3c });
     var furTex = furTexture();
     MAT.furTex = furTex;
     MAT.fur = new THREE.MeshPhongMaterial({ specular: 0x000000, shininess: 0, map: furTex, bumpMap: furTex, bumpScale: 0.55, color: SKINS[settings.skin].color });
@@ -822,6 +1029,11 @@
       map: MAT.pondTex, color: 0xbfe8ff, specular: 0x99ddff, shininess: 130,
       transparent: true, opacity: 0.88
     });
+    // лужи с лунными отражениями
+    MAT.puddle = new THREE.MeshPhongMaterial({
+      map: MAT.pondTex, color: 0x2a3d52, specular: 0xcfe2ff, shininess: 220,
+      transparent: true, opacity: 0.92
+    });
     MAT.fallTex = waterfallTexture();
     MAT.shaftTex = shaftTexture();
     MAT.crate = new THREE.MeshPhongMaterial({ specular: 0x000000, shininess: 0, map: barkTex, bumpMap: barkTex, bumpScale: 0.4, color: 0xb08a5a });
@@ -834,7 +1046,7 @@
     MAT.waterfall = new THREE.MeshBasicMaterial({
       map: MAT.fallTex, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false
     });
-    MAT.cloud = new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0x777777 });
+    MAT.cloud = new THREE.MeshLambertMaterial({ color: 0x54657a, emissive: 0x0b1018 });
     MAT.glowTex = glowTexture();
     MAT.butterfly = [
       new THREE.MeshBasicMaterial({ color: 0xff8fb2, side: THREE.DoubleSide }),
@@ -848,7 +1060,7 @@
         maxAniso = Math.min(16, renderer.capabilities.getMaxAnisotropy());
       }
       [MAT.ground.grass, MAT.ground.sand, MAT.ground.dark, MAT.ground.lava,
-       MAT.wall.stone, MAT.bark, MAT.leafA, MAT.rock, MAT.fur].forEach(function (m) {
+       MAT.wall.stone, MAT.bark, MAT.leafA, MAT.rock, MAT.rockDark, MAT.fur, MAT.pineNeedle, MAT.leafCard].forEach(function (m) {
         if (m && m.map) { m.map.anisotropy = maxAniso; m.map.needsUpdate = true; }
       });
       if (MAT.pondTex) { MAT.pondTex.anisotropy = maxAniso; MAT.pondTex.needsUpdate = true; }
@@ -892,15 +1104,17 @@
       sunLight.intensity = loc.sunInt;
     }
     if (renderer) {
-      var exposures = { forest: 1.04, hall: 1.12, corridor: 1.3, lab: 1.08 };
+      var exposures = { forest: 0.92, hall: 1.08, corridor: 1.25, lab: 1.05 };
       renderer.toneMappingExposure = exposures[loc.id] || 1.1;
     }
     startAmbience(loc.id);
     if (lanternLight) lanternLight.visible = !!loc.lantern;
     if (sunSprite) {
       sunSprite.material.color.setHex(loc.sunTint);
-      sunSprite.visible = loc.id !== "corridor";
+      sunSprite.visible = loc.id !== "corridor" && loc.id !== "forest";
     }
+    if (moonSprite) moonSprite.visible = loc.id === "forest";
+    if (starPoints) starPoints.visible = loc.id === "forest";
     updateSkyColors();
   }
 
@@ -957,6 +1171,34 @@
     sunSprite.scale.set(30, 30, 1);
     sunSprite.renderOrder = -90;
     scene.add(sunSprite);
+
+    // луна с кратерами и звёздное небо (ночной лес)
+    moonSprite = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: moonTexture(), color: 0xdfeaff, transparent: true, depthWrite: false, fog: false
+    }));
+    moonSprite.scale.set(17, 17, 1);
+    moonSprite.renderOrder = -89;
+    moonSprite.userData.noShadow = true;
+    scene.add(moonSprite);
+    (function () {
+      var sn = 650, spos = new Float32Array(sn * 3);
+      for (var si4 = 0; si4 < sn; si4++) {
+        var sa4 = rand(0, Math.PI * 2), se4 = Math.acos(rand(0.06, 1));
+        var sr4 = 98;
+        spos[si4 * 3] = Math.cos(sa4) * Math.sin(se4) * sr4;
+        spos[si4 * 3 + 1] = Math.cos(se4) * sr4;
+        spos[si4 * 3 + 2] = Math.sin(sa4) * Math.sin(se4) * sr4;
+      }
+      var sgeo = new THREE.BufferGeometry();
+      sgeo.setAttribute("position", new THREE.BufferAttribute(spos, 3));
+      starPoints = new THREE.Points(sgeo, new THREE.PointsMaterial({
+        color: 0xaac4e8, size: 1.15, sizeAttenuation: true,
+        transparent: true, opacity: 0.85, depthWrite: false, fog: false
+      }));
+      starPoints.frustumCulled = false;
+      starPoints.renderOrder = -95;
+      scene.add(starPoints);
+    })();
 
     // фонарь для пещеры (прикреплён к камере)
     lanternLight = new THREE.SpotLight(0xffe6b0, 1.6, 28, 0.62, 0.5, 1);
@@ -1170,7 +1412,7 @@
       var ma = (mi2 / 9) * Math.PI * 2 + rand(-0.15, 0.15);
       var md = rand(58, 86);
       var mh = rand(16, 31);
-      var mountain = new THREE.Mesh(new THREE.ConeGeometry(rand(13, 22), mh, 5), MAT.mountain);
+      var mountain = new THREE.Mesh(jitterGeo(new THREE.ConeGeometry(rand(13, 22), mh, 7, 3), 0.16, 0.35), MAT.mountain);
       mountain.position.set(Math.cos(ma) * md, mh / 2 - 3, Math.sin(ma) * md);
       mountain.rotation.y = rand(0, 3);
       mountain.userData.noCast = true;
@@ -1329,17 +1571,33 @@
       worldGroup.add(entrance);
       landmarkSpot(-20, -16, 2.8);
 
-      // кольцо тёмных сосен за границей мира
+      // кольцо тёмных сосен за границей мира (слиты в 2 меша — тяжёлый силуэт без тысяч вызовов)
+      var farBark = [], farNeedle = [];
       for (var pr2 = 0; pr2 < 26; pr2++) {
         var pa = (pr2 / 26) * Math.PI * 2 + rand(-0.08, 0.08);
-        var pd2 = rand(43, 55);
-        var ph3 = rand(9, 16);
-        var pineOut = new THREE.Mesh(new THREE.ConeGeometry(rand(2.4, 3.6), ph3, 8), MAT.leafC);
-        pineOut.position.set(Math.cos(pa) * pd2, ph3 / 2 - 1.5, Math.sin(pa) * pd2);
-        pineOut.userData.noCast = true;
-        pineOut.userData.noShadow = true;
-        worldGroup.add(pineOut);
+        var pd2 = rand(42, 54);
+        var ph3 = rand(10, 17);
+        var pfx = Math.cos(pa) * pd2, pfz = Math.sin(pa) * pd2;
+        farBark.push({ geo: new THREE.CylinderGeometry(0.22, 0.5, ph3 * 0.34, 7), matrix: matAt(pfx, ph3 * 0.17, pfz) });
+        for (var fti = 0; fti < 3; fti++) {
+          var ftr = (1 - fti / 3) * rand(2.2, 3.0) + 0.7;
+          var fth = ph3 * 0.36;
+          var fty = ph3 * (0.26 + fti * 0.2);
+          farNeedle.push({
+            geo: jitterGeo(new THREE.ConeGeometry(ftr, fth, 12, 2, true), 0.3, 1.1),
+            matrix: matAt(pfx, fty + fth / 2, pfz, 0, rand(0, 3), 0)
+          });
+        }
       }
+      var farBarkMesh = new THREE.Mesh(mergeTransformed(farBark), MAT.bark);
+      farBarkMesh.userData.noShadow = true;
+      farBarkMesh.userData.noCast = true;
+      worldGroup.add(farBarkMesh);
+      var farNeedleMesh = new THREE.Mesh(mergeTransformed(farNeedle), MAT.pineNeedle);
+      farNeedleMesh.userData.noShadow = true;
+      farNeedleMesh.userData.noCast = true;
+      farNeedleMesh.userData.heavyPine = true;
+      worldGroup.add(farNeedleMesh);
     }
     if (loc.id === "corridor") {
       // стена с неоновым граффити RUN и красной подсветкой
@@ -1417,29 +1675,51 @@
 
     function makeLeafyTree(x, z) {
       var tree = new THREE.Group();
-      var h = rand(3.8, 5.6);
+      var h = rand(4.2, 6.2);
       var lean = rand(-0.09, 0.09);
-      var trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.5, h, 8), MAT.bark);
-      trunk.position.set(lean * h * 0.4, h / 2, 0);
-      trunk.rotation.z = lean;
-      tree.add(trunk);
-      var rootFlare = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.95, 0.8, 8), MAT.bark);
-      rootFlare.position.y = 0.4;
-      tree.add(rootFlare);
-      var topX = lean * h;
-      var leafMats = [MAT.leafA, MAT.leafB, MAT.leafC];
-      var leafMat = leafMats[randInt(0, 2)];
-      // ветви от верха ствола к кроне
-      for (var br = 0; br < 3; br++) {
-        var ba = rand(0, Math.PI * 2);
-        var bTo = new THREE.Vector3(
-          topX + Math.cos(ba) * rand(0.8, 1.6),
-          h + rand(0.6, 1.6),
-          Math.sin(ba) * rand(0.8, 1.6)
-        );
-        tree.add(makeBranch(new THREE.Vector3(topX * 0.8, h * 0.82, 0), bTo, 0.13));
+      var barkParts = [], leafParts = [];
+      barkParts.push({ geo: new THREE.CylinderGeometry(0.24, 0.5, h, 9), matrix: matAt(lean * h * 0.4, h / 2, 0, 0, 0, lean) });
+      barkParts.push({ geo: new THREE.CylinderGeometry(0.5, 0.95, 0.8, 9), matrix: matAt(0, 0.4, 0) });
+      // корни-лапы
+      for (var rd2 = 0; rd2 < 5; rd2++) {
+        var ra2 = (rd2 / 5) * Math.PI * 2 + rand(-0.3, 0.3);
+        var rm3 = new THREE.Matrix4().makeTranslation(Math.cos(ra2) * 0.55, 0.3, Math.sin(ra2) * 0.55);
+        rm3.multiply(new THREE.Matrix4().makeRotationY(-ra2));
+        rm3.multiply(new THREE.Matrix4().makeRotationZ(1.15));
+        barkParts.push({ geo: new THREE.ConeGeometry(0.17, rand(0.9, 1.4), 6), matrix: rm3 });
       }
-      tree.add(makeCanopy(topX, h + 1.55, 0, rand(1.25, 1.7), leafMat));
+      var topX = lean * h;
+      for (var br2 = 0; br2 < 4; br2++) {
+        var ba4 = rand(0, Math.PI * 2);
+        var bFrom = new THREE.Vector3(topX * 0.8, h * rand(0.72, 0.88), 0);
+        var bTo2 = new THREE.Vector3(topX + Math.cos(ba4) * rand(0.9, 1.8), h + rand(0.7, 1.7), Math.sin(ba4) * rand(0.9, 1.8));
+        var bDir2 = new THREE.Vector3().subVectors(bTo2, bFrom);
+        var bMid2 = new THREE.Vector3().addVectors(bFrom, bTo2).multiplyScalar(0.5);
+        var bQuat2 = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), bDir2.clone().normalize());
+        barkParts.push({
+          geo: new THREE.CylinderGeometry(0.06, 0.13, bDir2.length(), 6),
+          matrix: new THREE.Matrix4().compose(bMid2, bQuat2, new THREE.Vector3(1, 1, 1))
+        });
+      }
+      // крона из десятков перекрёстных карточек листьев — объём и рваный силуэт
+      var canR = rand(1.7, 2.3);
+      for (var lc = 0; lc < 38; lc++) {
+        var th4 = rand(0, Math.PI * 2), ph4 = Math.acos(rand(-1, 1)), rr4 = Math.pow(Math.random(), 0.55);
+        var px4 = topX + Math.cos(th4) * Math.sin(ph4) * rr4 * canR;
+        var py4 = h + 1.55 + Math.cos(ph4) * rr4 * canR * 0.62;
+        var pz4 = Math.sin(th4) * Math.sin(ph4) * rr4 * canR;
+        var ls4 = rand(1.7, 2.9);
+        leafParts.push({
+          geo: new THREE.PlaneGeometry(1, 1),
+          matrix: matAt(px4, py4, pz4, rand(0, 3.14), rand(0, 3.14), rand(0, 3.14), ls4, ls4 * rand(0.65, 0.9), ls4)
+        });
+      }
+      var barkMesh2 = new THREE.Mesh(mergeTransformed(barkParts), MAT.bark);
+      tree.add(barkMesh2);
+      var leafMesh = new THREE.Mesh(mergeTransformed(leafParts), MAT.leafCard);
+      leafMesh.userData.noShadow = true;
+      leafMesh.userData.heavyCanopy = true;
+      tree.add(leafMesh);
       tree.position.set(x, 0, z);
       tree.rotation.y = rand(0, Math.PI * 2);
       worldGroup.add(tree);
@@ -1451,47 +1731,115 @@
 
     function makePineTree(x, z) {
       var tree = new THREE.Group();
-      var h = rand(4.5, 7);
-      var trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.3, h * 0.45, 7), MAT.bark);
-      trunk.position.y = h * 0.22;
-      tree.add(trunk);
-      var tiers = 3 + randInt(0, 1);
-      for (var ti2 = 0; ti2 < tiers; ti2++) {
-        var tr2 = (1 - ti2 / tiers) * rand(1.5, 1.9) + 0.5;
-        var th2 = h * 0.42;
-        var cone = new THREE.Mesh(new THREE.ConeGeometry(tr2, th2, 9), MAT.leafC);
-        cone.position.y = h * 0.32 + ti2 * h * 0.22 + th2 / 2;
-        cone.rotation.y = rand(0, 3);
-        cone.userData.noShadow = true;
-        tree.add(cone);
+      var h = rand(5.2, 8.4);
+      var lean = rand(-0.07, 0.07), leanA = rand(0, Math.PI * 2);
+      var lx = Math.cos(leanA) * lean * h, lz = Math.sin(leanA) * lean * h;
+      var barkParts = [], needleParts = [];
+      // ствол с сужением и корневым наплывом
+      barkParts.push({ geo: new THREE.CylinderGeometry(0.15, 0.38, h, 9), matrix: matAt(lx * 0.5, h / 2, lz * 0.5, lz * 0.1, 0, -lx * 0.1) });
+      barkParts.push({ geo: new THREE.CylinderGeometry(0.34, 0.74, 0.9, 9), matrix: matAt(0, 0.42, 0) });
+      // корни-лапы
+      for (var rd = 0; rd < 5; rd++) {
+        var ra = (rd / 5) * Math.PI * 2 + rand(-0.25, 0.25);
+        var rm2 = new THREE.Matrix4().makeTranslation(Math.cos(ra) * 0.5, 0.34, Math.sin(ra) * 0.5);
+        rm2.multiply(new THREE.Matrix4().makeRotationY(-ra));
+        rm2.multiply(new THREE.Matrix4().makeRotationZ(1.18));
+        barkParts.push({ geo: new THREE.ConeGeometry(0.15, rand(0.9, 1.35), 6), matrix: rm2 });
       }
+      // ярусы хвои: рваные юбки + поникшие ветви с карточками хвои на концах
+      var tiersP = 4;
+      for (var ti3 = 0; ti3 < tiersP; ti3++) {
+        var ty2 = h * (0.30 + ti3 * 0.185);
+        var trr = (1 - ti3 / tiersP) * rand(1.7, 2.05) + 0.5;
+        var th2 = h * 0.30;
+        var cxp = lx * (ty2 / h), czp = lz * (ty2 / h);
+        needleParts.push({
+          geo: jitterGeo(new THREE.ConeGeometry(trr, th2, 14, 3, true), 0.3, 1.6),
+          matrix: matAt(cxp, ty2 + th2 / 2, czp, 0, rand(0, 3), 0)
+        });
+        var nb = 5;
+        for (var bb = 0; bb < nb; bb++) {
+          var ba3 = (bb / nb) * Math.PI * 2 + rand(-0.3, 0.3);
+          var bStart = new THREE.Vector3(cxp, ty2 + th2 * 0.15, czp);
+          var bEnd = new THREE.Vector3(
+            cxp + Math.cos(ba3) * trr * rand(0.78, 1.02),
+            ty2 - rand(0.3, 0.75),
+            czp + Math.sin(ba3) * trr * rand(0.78, 1.02)
+          );
+          var bDir = new THREE.Vector3().subVectors(bEnd, bStart);
+          var bLen = bDir.length();
+          var bMid = new THREE.Vector3().addVectors(bStart, bEnd).multiplyScalar(0.5);
+          var bQuat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), bDir.clone().normalize());
+          var bm2 = new THREE.Matrix4().compose(bMid, bQuat, new THREE.Vector3(1, 1, 1));
+          barkParts.push({ geo: new THREE.CylinderGeometry(0.02, 0.05, bLen, 5), matrix: bm2 });
+          for (var cp3 = 0; cp3 < 2; cp3++) {
+            var cs3 = rand(1.15, 1.75);
+            needleParts.push({
+              geo: new THREE.PlaneGeometry(cs3, cs3 * 0.72),
+              matrix: matAt(
+                bEnd.x + rand(-0.2, 0.2), bEnd.y - 0.18, bEnd.z + rand(-0.2, 0.2),
+                rand(-0.7, 0.7), ba3 + cp3 * Math.PI / 2 + rand(-0.3, 0.3), rand(-0.5, 0.5))
+            });
+          }
+        }
+      }
+      needleParts.push({ geo: jitterGeo(new THREE.ConeGeometry(0.55, 1.3, 10, 2, true), 0.3, 1.8), matrix: matAt(lx, h + 0.25, lz) });
+      var barkMesh = new THREE.Mesh(mergeTransformed(barkParts), MAT.bark);
+      tree.add(barkMesh);
+      var needleMesh = new THREE.Mesh(mergeTransformed(needleParts), MAT.pineNeedle);
+      needleMesh.userData.noShadow = true;
+      needleMesh.userData.heavyPine = true;
+      tree.add(needleMesh);
       tree.position.set(x, 0, z);
       tree.rotation.y = rand(0, Math.PI * 2);
       worldGroup.add(tree);
-      addBlobShadow(worldGroup, x + 0.5, z + 0.4, 1.6);
-      circleColliders.push({ x: x, z: z, r: 0.5 });
+      addBlobShadow(worldGroup, x + 0.5, z + 0.4, 1.7);
+      circleColliders.push({ x: x, z: z, r: 0.55 });
       trees.push({ x: x, z: z });
       placedPts.push({ x: x, z: z });
     }
 
     function makeBareTree(x, z) {
       var tree = new THREE.Group();
-      var h = rand(4, 5.6);
-      var trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.38, h, 7), MAT.bark);
-      trunk.position.y = h / 2;
-      trunk.rotation.z = rand(-0.06, 0.06);
-      tree.add(trunk);
-      for (var b = 0; b < 3; b++) {
-        var branchG = new THREE.Group();
-        branchG.position.y = h * rand(0.72, 0.95);
-        branchG.rotation.y = rand(0, Math.PI * 2);
-        branchG.rotation.z = rand(0.65, 1.05) * (b % 2 ? 1 : -1);
-        var branch = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.1, rand(1.5, 2.3), 6), MAT.bark);
-        branch.position.y = 0.85;
-        branchG.add(branch);
-        tree.add(branchG);
+      var h = rand(4.2, 6.0);
+      var barkParts = [];
+      function addSeg(ax, ay, az, bx, by, bz, r1, r2) {
+        var a = new THREE.Vector3(ax, ay, az), b = new THREE.Vector3(bx, by, bz);
+        var d = new THREE.Vector3().subVectors(b, a);
+        var mid = new THREE.Vector3().addVectors(a, b).multiplyScalar(0.5);
+        var q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize());
+        barkParts.push({
+          geo: new THREE.CylinderGeometry(r2, r1, d.length(), 6),
+          matrix: new THREE.Matrix4().compose(mid, q, new THREE.Vector3(1, 1, 1))
+        });
       }
+      // изогнутый ствол из двух колен
+      var kneeX = rand(-0.35, 0.35);
+      addSeg(0, 0, 0, kneeX * 0.5, h * 0.52, 0, 0.4, 0.24);
+      addSeg(kneeX * 0.5, h * 0.52, 0, kneeX, h, 0, 0.24, 0.12);
+      barkParts.push({ geo: new THREE.CylinderGeometry(0.4, 0.8, 0.7, 8), matrix: matAt(0, 0.32, 0) });
+      // узловатые ветви с сучьями
+      for (var b5 = 0; b5 < 5; b5++) {
+        var ba5 = (b5 / 5) * Math.PI * 2 + rand(-0.4, 0.4);
+        var sy5 = h * rand(0.55, 0.92);
+        var sx5 = kneeX * (sy5 / h), sz5 = 0;
+        var mx5 = sx5 + Math.cos(ba5) * rand(0.9, 1.5), my5 = sy5 + rand(0.6, 1.1), mz5 = sz5 + Math.sin(ba5) * rand(0.9, 1.5);
+        var tx5 = mx5 + Math.cos(ba5) * rand(0.6, 1.1), ty5 = my5 + rand(0.0, 0.55), tz5 = mz5 + Math.sin(ba5) * rand(0.6, 1.1);
+        addSeg(sx5, sy5, sz5, mx5, my5, mz5, 0.13, 0.08);
+        addSeg(mx5, my5, mz5, tx5, ty5, tz5, 0.08, 0.03);
+        addSeg(mx5, my5, mz5, mx5 + Math.cos(ba5 + 0.8) * rand(0.5, 0.9), my5 + rand(0.3, 0.7), mz5 + Math.sin(ba5 + 0.8) * rand(0.5, 0.9), 0.05, 0.02);
+        addSeg(tx5, ty5, tz5, tx5 + Math.cos(ba5 - 0.7) * 0.45, ty5 + 0.4, tz5 + Math.sin(ba5 - 0.7) * 0.45, 0.03, 0.015);
+      }
+      // голые сучья у макушки
+      for (var tw5 = 0; tw5 < 3; tw5++) {
+        var ta5 = rand(0, Math.PI * 2);
+        addSeg(kneeX, h * 0.97, 0, kneeX + Math.cos(ta5) * rand(0.5, 0.9), h + rand(0.4, 0.8), Math.sin(ta5) * rand(0.5, 0.9), 0.045, 0.015);
+      }
+      var bareMesh = new THREE.Mesh(mergeTransformed(barkParts), MAT.bark);
+      bareMesh.userData.heavyBare = true;
+      tree.add(bareMesh);
       tree.position.set(x, 0, z);
+      tree.rotation.y = rand(0, Math.PI * 2);
       worldGroup.add(tree);
       circleColliders.push({ x: x, z: z, r: 0.5 });
       trees.push({ x: x, z: z });
@@ -1500,7 +1848,7 @@
 
     function makeStalagmite(x, z) {
       var r = rand(0.8, 1.6), h = rand(2.2, 5);
-      var cone = new THREE.Mesh(new THREE.ConeGeometry(r, h, 8), MAT.rockDark);
+      var cone = new THREE.Mesh(jitterGeo(new THREE.ConeGeometry(r, h, 9, 3), 0.22, 1.2), MAT.rockDark);
       cone.position.set(x, h / 2, z);
       worldGroup.add(cone);
       circleColliders.push({ x: x, z: z, r: r * 0.72 });
@@ -1530,10 +1878,11 @@
       spot = randomSpot(3);
       if (!spot) continue;
       var s = rand(0.7, 1.7);
-      var rock = new THREE.Mesh(new THREE.DodecahedronGeometry(s, 0), loc.id === "corridor" ? MAT.rockDark : MAT.rock);
+      var rock = new THREE.Mesh(makeRockGeo(s), loc.id === "corridor" ? MAT.rockDark : MAT.rock);
+      rock.userData.heavyRock = true;
       rock.position.set(spot.x, s * 0.42, spot.z);
       rock.rotation.set(rand(0, 3), rand(0, 3), rand(0, 3));
-      rock.scale.y = 0.75;
+      rock.scale.y = rand(0.55, 0.85);
       worldGroup.add(rock);
       circleColliders.push({ x: spot.x, z: spot.z, r: s * 0.95 });
       placedPts.push(spot);
@@ -1647,16 +1996,24 @@
       tufts.push({ mesh: tuft, phase: rand(0, 6) });
     }
 
-    // густая трава с ветром (instancing + шейдерный изгиб)
+    // густая трава с ветром (instancing + шейдерный изгиб): перекрещённые пучки, видны со всех сторон
     if (loc.id === "forest") {
-      var bladeGeo = new THREE.PlaneGeometry(0.11, 0.62, 1, 3);
-      bladeGeo.translate(0, 0.31, 0);
-      var bp = bladeGeo.attributes.position;
-      for (var bvi = 0; bvi < bp.count; bvi++) {
-        var by = bp.getY(bvi);
-        var taper = Math.max(0.08, 1 - (by / 0.62) * 0.85);
-        bp.setX(bvi, bp.getX(bvi) * taper);
+      function makeBladeGeo(bw, bh) {
+        var pg = new THREE.PlaneGeometry(bw, bh, 1, 3);
+        pg.translate(0, bh / 2, 0);
+        var pp = pg.attributes.position;
+        for (var bvi2 = 0; bvi2 < pp.count; bvi2++) {
+          var by2 = pp.getY(bvi2);
+          var taper2 = Math.max(0.07, 1 - (by2 / bh) * 0.88);
+          pp.setX(bvi2, pp.getX(bvi2) * taper2);
+        }
+        return pg;
       }
+      var bladeParts = [];
+      for (var bk2 = 0; bk2 < 3; bk2++) {
+        bladeParts.push({ geo: makeBladeGeo(0.16, 0.82), matrix: matAt(0, 0, 0, 0, bk2 * Math.PI / 3, 0) });
+      }
+      var bladeGeo = mergeTransformed(bladeParts);
       var bladeMat = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, color: 0xffffff });
       bladeMat.onBeforeCompile = function (shader) {
         shader.uniforms.uWindTime = windUniform;
@@ -1669,15 +2026,15 @@
             "#else",
             "  vec4 bwp = modelMatrix * vec4(position, 1.0);",
             "#endif",
-            "float bendW = smoothstep(0.0, 0.62, position.y);",
+            "float bendW = smoothstep(0.0, 0.82, position.y);",
             "float swayPh = bwp.x * 0.35 + bwp.z * 0.27;",
             "float sway = sin(uWindTime * 1.7 + swayPh) + 0.5 * sin(uWindTime * 3.3 + swayPh * 1.7);",
-            "transformed.x += sway * 0.15 * bendW;",
-            "transformed.z += sway * 0.08 * bendW;"
+            "transformed.x += sway * 0.17 * bendW;",
+            "transformed.z += sway * 0.09 * bendW;"
           ].join("\n")
         );
       };
-      var bladeCount = 2400;
+      var bladeCount = 5200;
       var blades = new THREE.InstancedMesh(bladeGeo, bladeMat, bladeCount);
       var dummy = new THREE.Object3D();
       var colTmp = new THREE.Color();
@@ -1693,21 +2050,61 @@
         }
         if (!okG) continue;
         dummy.position.set(gx, 0, gz);
-        dummy.rotation.set(rand(-0.12, 0.12), rand(0, Math.PI * 2), rand(-0.12, 0.12));
-        var bsc = rand(0.7, 1.6);
-        dummy.scale.set(bsc, bsc * rand(0.8, 1.3), bsc);
+        dummy.rotation.set(rand(-0.1, 0.1), rand(0, Math.PI * 2), rand(-0.1, 0.1));
+        var bsc = rand(0.8, 1.7);
+        dummy.scale.set(bsc, bsc * rand(0.8, 1.35), bsc);
         dummy.updateMatrix();
         blades.setMatrixAt(placedBlades, dummy.matrix);
-        colTmp.setHSL(rand(0.26, 0.34), rand(0.45, 0.65), rand(0.24, 0.42));
+        colTmp.setHSL(rand(0.27, 0.35), rand(0.35, 0.55), rand(0.07, 0.19));
         blades.setColorAt(placedBlades, colTmp);
         placedBlades++;
       }
       blades.count = placedBlades;
       blades.userData.noCast = true;
       blades.userData.noShadow = true;
+      blades.userData.heavyGrass = true;
+      blades.frustumCulled = false;
       if (blades.instanceMatrix) blades.instanceMatrix.needsUpdate = true;
       if (blades.instanceColor) blades.instanceColor.needsUpdate = true;
       worldGroup.add(blades);
+
+      // наземные кустики-карточки (инстансинг, один вызов отрисовки)
+      var coverParts = [];
+      for (var ck3 = 0; ck3 < 2; ck3++) {
+        var cg3 = new THREE.PlaneGeometry(1.25, 0.8);
+        cg3.translate(0, 0.37, 0);
+        if (ck3) cg3.rotateY(Math.PI / 2);
+        coverParts.push({ geo: cg3 });
+      }
+      var coverGeo = mergeTransformed(coverParts);
+      var coverCount = qualityHigh ? 300 : 140;
+      var coverMesh = new THREE.InstancedMesh(coverGeo, MAT.leafCard, coverCount);
+      var placedCover = 0, guard2 = 0;
+      while (placedCover < coverCount && guard2 < coverCount * 5) {
+        guard2++;
+        var cvx = rand(-33, 33), cvz = rand(-33, 33);
+        var okC = true;
+        for (var ci9 = 0; ci9 < placedPts.length; ci9++) {
+          var cp9 = placedPts[ci9];
+          var cdx = cvx - cp9.x, cdz = cvz - cp9.z;
+          if (cdx * cdx + cdz * cdz < 0.7) { okC = false; break; }
+        }
+        if (!okC) continue;
+        dummy.position.set(cvx, 0, cvz);
+        dummy.rotation.set(0, rand(0, Math.PI * 2), 0);
+        var csc = rand(0.8, 1.7);
+        dummy.scale.set(csc, csc * rand(0.8, 1.3), csc);
+        dummy.updateMatrix();
+        coverMesh.setMatrixAt(placedCover, dummy.matrix);
+        placedCover++;
+      }
+      coverMesh.count = placedCover;
+      coverMesh.userData.noCast = true;
+      coverMesh.userData.noShadow = true;
+      coverMesh.userData.heavyGroundCover = true;
+      coverMesh.frustumCulled = false;
+      if (coverMesh.instanceMatrix) coverMesh.instanceMatrix.needsUpdate = true;
+      worldGroup.add(coverMesh);
     }
 
     // цветы
@@ -1744,21 +2141,37 @@
       }
     }
     var borderMat = MAT.border[loc.border];
-    var bushGeo = new THREE.SphereGeometry(2.1, 10, 8);
+    function makeBorderBush(bx3, by3, bz3) {
+      if (loc.id === "forest") {
+        var bparts = [];
+        for (var bp3 = 0; bp3 < 14; bp3++) {
+          var bs3 = rand(1.8, 2.9);
+          bparts.push({
+            geo: new THREE.PlaneGeometry(1, 1),
+            matrix: matAt(
+              bx3 + rand(-1.15, 1.15), by3 + rand(-0.65, 0.95), bz3 + rand(-1.15, 1.15),
+              rand(0, 3.14), rand(0, 3.14), rand(0, 3.14), bs3, bs3 * rand(0.6, 0.85), bs3)
+          });
+        }
+        var bushMesh = new THREE.Mesh(mergeTransformed(bparts), MAT.leafCard);
+        bushMesh.userData.noShadow = true;
+        bushMesh.userData.heavyBush = true;
+        worldGroup.add(bushMesh);
+        return;
+      }
+      var bush = new THREE.Mesh(new THREE.SphereGeometry(2.1, 10, 8), borderMat);
+      bush.position.set(bx3, by3, bz3);
+      bush.scale.y = 1.15;
+      worldGroup.add(bush);
+    }
     if (!indoorBorder) for (var bx = -WORLD_HALF - 2; bx <= WORLD_HALF + 2; bx += 4.4) {
       [-WORLD_HALF - 2.5, WORLD_HALF + 2.5].forEach(function (bz) {
-        var bush = new THREE.Mesh(bushGeo, borderMat);
-        bush.position.set(bx + rand(-0.6, 0.6), rand(1.4, 2.1), bz + rand(-0.5, 0.5));
-        bush.scale.y = 1.15;
-        worldGroup.add(bush);
+        makeBorderBush(bx + rand(-0.6, 0.6), rand(1.4, 2.1), bz + rand(-0.5, 0.5));
       });
     }
     if (!indoorBorder) for (var bz2 = -WORLD_HALF - 2; bz2 <= WORLD_HALF + 2; bz2 += 4.4) {
       [-WORLD_HALF - 2.5, WORLD_HALF + 2.5].forEach(function (bx2) {
-        var bush2 = new THREE.Mesh(bushGeo, borderMat);
-        bush2.position.set(bx2 + rand(-0.5, 0.5), rand(1.4, 2.1), bz2 + rand(-0.6, 0.6));
-        bush2.scale.y = 1.15;
-        worldGroup.add(bush2);
+        makeBorderBush(bx2 + rand(-0.6, 0.6), rand(1.4, 2.1), bz2 + rand(-0.5, 0.5));
       });
     }
 
@@ -1782,6 +2195,24 @@
         fogSprites.push({
           sprite: fogSpr, speed: rand(0.35, 0.9) * (Math.random() < 0.5 ? 1 : -1),
           phase: rand(0, 9), baseOp: rand(0.05, 0.09)
+        });
+      }
+    }
+
+    // стелющийся туман над ночным лесом
+    if (loc.id === "forest") {
+      for (var fgi2 = 0; fgi2 < 12; fgi2++) {
+        var mistMatF = new THREE.SpriteMaterial({
+          map: MAT.glowTex, color: 0x7d9cc0, transparent: true, opacity: 0.05, depthWrite: false
+        });
+        var mistSprF = new THREE.Sprite(mistMatF);
+        var mscF = rand(10, 18);
+        mistSprF.scale.set(mscF, mscF * 0.3, 1);
+        mistSprF.position.set(rand(-34, 34), rand(0.5, 1.6), rand(-34, 34));
+        worldGroup.add(mistSprF);
+        fogSprites.push({
+          sprite: mistSprF, speed: rand(0.3, 0.7) * (Math.random() < 0.5 ? 1 : -1),
+          phase: rand(0, 9), baseOp: rand(0.04, 0.075)
         });
       }
     }
@@ -1842,6 +2273,20 @@
         var st = new THREE.Mesh(new THREE.DodecahedronGeometry(rand(0.3, 0.55), 0), MAT.rock);
         st.position.set(spot.x + Math.cos(a) * 3.3, 0.18, spot.z + Math.sin(a) * 3.3);
         worldGroup.add(st);
+      }
+      // лужи с лунными бликами по всему лесу
+      var placedPuddles = [];
+      for (i = 0; i < 14; i++) {
+        var pSpot = findSpot(4, 6, placedPuddles);
+        placedPuddles.push(pSpot);
+        var pud = new THREE.Mesh(new THREE.CircleGeometry(1, 22), MAT.puddle);
+        pud.rotation.x = -Math.PI / 2;
+        pud.rotation.z = rand(0, 3);
+        pud.scale.set(rand(1.1, 2.7), rand(0.7, 1.5), 1);
+        pud.position.set(pSpot.x, 0.03, pSpot.z);
+        pud.userData.noCast = true;
+        pud.userData.puddle = true;
+        worldGroup.add(pud);
       }
     } else if (loc.decor === "lights") {
       // потолочные панели света с отражениями на мокром бетоне
@@ -2199,12 +2644,52 @@
       bodyG.add(spike);
     }
 
+    // клочья шерсти: слитый частокол конусов по спине и плечам — рваный живой силуэт
+    (function () {
+      var furParts = [];
+      var furCone = new THREE.ConeGeometry(0.09, 0.34, 5);
+      for (var fc2 = 0; fc2 < 30; fc2++) {
+        var fangA = rand(0, Math.PI * 2);
+        var fdir2 = new THREE.Vector3(Math.cos(fangA) * rand(0.3, 1), rand(-0.35, 1), -Math.abs(Math.sin(fangA)) - rand(0.2, 0.9)).normalize();
+        var fpx = fdir2.x * 0.62, fpy = 0.55 + fdir2.y * 0.72, fpz = fdir2.z * 0.52;
+        if (fc2 % 3 === 0) { fpx *= 1.15; fpy = 1.02 + fdir2.y * 0.35; }
+        var fq2 = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), fdir2.clone());
+        var fs2 = rand(0.75, 1.5) * (typeKey === "boss" ? 1.35 : 1);
+        furParts.push({
+          geo: furCone,
+          matrix: new THREE.Matrix4().compose(new THREE.Vector3(fpx, fpy, fpz), fq2, new THREE.Vector3(fs2, fs2 * rand(0.9, 1.5), fs2))
+        });
+      }
+      var furClumpMesh = new THREE.Mesh(mergeTransformed(furParts), darkMat);
+      furClumpMesh.userData.furClumps = true;
+      bodyG.add(furClumpMesh);
+    })();
+
     var headG = new THREE.Group();
     headG.position.set(0, 1.34, 0.12);
     bodyG.add(headG);
     var skull = new THREE.Mesh(new THREE.SphereGeometry(0.47, 16, 13), bodyMat);
     skull.scale.set(1.02, 0.97, 0.98);
     headG.add(skull);
+    // клочья шерсти на макушке
+    (function () {
+      var headTuftParts = [];
+      var tuftGeoH = new THREE.ConeGeometry(0.07, 0.26, 5);
+      for (var hc2 = 0; hc2 < 9; hc2++) {
+        var ha2 = rand(0, Math.PI * 2);
+        var hd2 = new THREE.Vector3(Math.cos(ha2) * 0.55, 1, Math.sin(ha2) * 0.55 - 0.2).normalize();
+        var hp2 = new THREE.Vector3(hd2.x * 0.4, 0.34 + hd2.y * 0.18, hd2.z * 0.4);
+        var hq2 = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), hd2.clone());
+        var hs2 = rand(0.8, 1.4);
+        headTuftParts.push({
+          geo: tuftGeoH,
+          matrix: new THREE.Matrix4().compose(hp2, hq2, new THREE.Vector3(hs2, hs2, hs2))
+        });
+      }
+      var headTuftMesh = new THREE.Mesh(mergeTransformed(headTuftParts), darkMat);
+      headTuftMesh.userData.furClumps = true;
+      headG.add(headTuftMesh);
+    })();
     // надбровная дуга — тяжёлый взгляд
     var browRidge = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.17, 0.22), darkMat);
     browRidge.position.set(0, 0.2, 0.36);
@@ -2822,9 +3307,9 @@
 
   function updateObjective() {
     if (exitActive) {
-      el["objective"].textContent = "Все бананы собраны! Беги к золотому кольцу храма (на миникарте — жёлтое кольцо в углу)!";
+      el["objective"].textContent = "Бананы собраны! Беги к золотому кольцу (оно на миникарте)!";
     } else {
-      el["objective"].textContent = "Собери бананы и добегай до кольца храма. Кокосами (F / кнопка) оглушай монстров!";
+      el["objective"].textContent = "Собери бананы и беги к кольцу. Кокосами (F) оглушай монстров!";
     }
   }
 
@@ -3656,6 +4141,8 @@
     sunLight.target.position.set(fx, 0, fz);
     sunLight.target.updateMatrixWorld();
     if (sunSprite) sunSprite.position.set(fx + 40, 36, fz + 27);
+    if (moonSprite) moonSprite.position.set(fx + 54, 41, fz + 36);
+    if (starPoints) starPoints.position.set(fx, 0, fz);
   }
 
   function updateGame(dt, time) {
@@ -4096,6 +4583,8 @@
     throwCoconut: function () { tryThrow(); },
     scene: function () { return scene; },
     pixelRatio: function () { return renderer ? renderer.getPixelRatio() : 0; },
+    lantern: function () { return !!(lanternLight && lanternLight.visible); },
+    moonVisible: function () { return !!(moonSprite && moonSprite.visible); },
     get perfStage() { return perfStage; },
     selectLocation: function (i) { selectLocation(i, null); }
   };
