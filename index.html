@@ -3,14 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Выживание обезьян — игра в джунглях</title>
-<meta name="description" content="Браузерная игра про выживание обезьяны в джунглях: собирай бананы, отбивайся кокосами от хищников и переживи как можно больше дней.">
-<link rel="stylesheet" href="style.css">
+<title>Побег обезьянки 3D — монстры гоняются за тобой!</title>
+<meta name="description" content="3D игра от первого лица: ты — обезьянка в джунглях, собирай бананы и убегай от страшных монстров. Играется на телефоне и компьютере.">
+<link rel="stylesheet" href="style3d.css">
 </head>
 <body>
 
 <div id="game-wrap">
-  <canvas id="game"></canvas>
+  <div id="scene-container"></div>
+
+  <div id="danger-vignette"></div>
+  <div id="damage-flash"></div>
 
   <!-- HUD -->
   <div id="hud" class="hidden">
@@ -20,71 +23,77 @@
         <div class="bar"><div id="hp-fill" class="fill hp"></div><span id="hp-text" class="bar-text"></span></div>
       </div>
       <div class="bar-row">
-        <span class="bar-label hunger-label">Сытость</span>
-        <div class="bar"><div id="hunger-fill" class="fill hunger"></div><span id="hunger-text" class="bar-text"></span></div>
-      </div>
-      <div class="bar-row">
-        <span class="bar-label energy-label">Энергия</span>
+        <span class="bar-label energy-label">Силы</span>
         <div class="bar"><div id="energy-fill" class="fill energy"></div><span id="energy-text" class="bar-text"></span></div>
       </div>
-      <div id="shade-badge" class="shade-badge hidden">В тени дерева · энергия восстанавливается быстрее</div>
+      <div id="objective" class="objective">Собери бананы!</div>
     </div>
 
     <div class="hud-center">
       <div id="day-label">День 1</div>
-      <div class="day-track"><div id="day-progress"></div><div id="day-marker"></div></div>
-      <div id="phase-label">Солнце</div>
+      <div id="banana-label">Бананы: 0/6</div>
     </div>
 
     <div class="hud-right">
-      <div class="counters">
-        <div class="counter"><span class="counter-name">Бананы</span><span id="banana-count" class="counter-val banana-val">0</span></div>
-        <div class="counter"><span class="counter-name">Кокосы</span><span id="coconut-count" class="counter-val coconut-val">0</span></div>
-        <div class="counter"><span class="counter-name">Очки</span><span id="score-count" class="counter-val">0</span></div>
+      <div class="counter">
+        <span class="counter-name">Очки</span>
+        <span id="score-count" class="counter-val">0</span>
       </div>
       <div class="hud-buttons">
         <button id="sound-btn" class="icon-btn" type="button" title="Звук (M)">Звук: вкл</button>
         <button id="pause-btn" class="icon-btn" type="button" title="Пауза (P / Esc)">Пауза</button>
       </div>
-      <canvas id="minimap" width="168" height="118" aria-hidden="true"></canvas>
+      <canvas id="minimap" width="150" height="150" aria-hidden="true"></canvas>
     </div>
   </div>
 
+  <div id="crosshair" class="hidden"></div>
   <div id="toast" class="hidden"></div>
-  <div id="low-hunger-warning" class="hidden">ГОЛОД! Срочно найди бананы!</div>
 
   <!-- Touch controls -->
   <div id="joystick" class="hidden-touch">
     <div id="joystick-stick"></div>
   </div>
   <div id="touch-buttons" class="hidden-touch">
-    <button id="btn-throw" type="button">Кокос</button>
-    <button id="btn-dash" type="button">Рывок</button>
+    <button id="btn-jump" type="button">Прыжок</button>
+    <button id="btn-sprint" type="button">Бег</button>
+  </div>
+  <div id="look-hint" class="hidden-touch">Веди пальцем справа, чтобы осматриваться</div>
+
+  <!-- Fallback if WebGL/CDN unavailable -->
+  <div id="three-error" class="screen hidden">
+    <div class="panel small-panel">
+      <h2>Не удалось запустить 3D</h2>
+      <p>Браузер не смог создать 3D-графику (WebGL) или не загрузилась библиотека. Попробуй открыть страницу ещё раз в Safari/Chrome с интернетом.</p>
+      <a class="btn btn-primary" href="game.html">Играть в старую 2D-версию</a>
+    </div>
   </div>
 
   <!-- Main menu -->
   <div id="menu-screen" class="screen">
     <div class="panel menu-panel">
-      <div class="game-badge">ДЖУНГЛИ · ВЫЖИВАНИЕ</div>
-      <h1>Выживание<br>обезьян</h1>
+      <div class="game-badge">3D ДЖУНГЛИ · ПОГОНЯ</div>
+      <h1>Побег<br>обезьянки</h1>
       <p class="menu-text">
-        Ты — обезьяна в диких джунглях. Собирай бананы и манго, чтобы не умереть от голода,
-        метай кокосы в хищников, прячься в тени деревьев и переживи как можно больше дней.
-        Каждая ночь страшнее предыдущей — а на рассвете тебя ждёт усиление!
+        Ты — маленькая обезьянка в огромных джунглях. Собирай бананы, а потом беги
+        к золотому кольцу храма. Но осторожно: по лесу бродят **страшные монстры** —
+        если монстр увидит тебя или услышит, он погонится следом. Прячься за деревьями,
+        береги силы для рывка и не дай себя поймать!
       </p>
       <div class="controls-grid">
-        <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / стрелки — движение</div>
-        <div><kbd>Shift</kbd> — бег</div>
-        <div><kbd>Пробел</kbd> — рывок</div>
-        <div><kbd>J</kbd> или клик мыши — бросок кокоса</div>
-        <div><kbd>P</kbd> / <kbd>Esc</kbd> — пауза</div>
-        <div>На телефоне: джойстик слева, кнопки справа</div>
+        <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> — идти, <kbd>Shift</kbd> — бег</div>
+        <div>Зажать мышь и вести — осматриваться</div>
+        <div><kbd>Пробел</kbd> — прыжок</div>
+        <div><kbd>P</kbd> / <kbd>Esc</kbd> — пауза, <kbd>M</kbd> — звук</div>
+        <div>На телефоне: джойстик слева, свайп справа — обзор</div>
+        <div>Кнопки справа внизу: «Бег» и «Прыжок»</div>
       </div>
-      <button id="start-btn" class="btn btn-primary btn-big" type="button">Начать выживание</button>
+      <button id="start-btn" class="btn btn-primary btn-big" type="button">Играть</button>
+      <a class="btn btn-ghost" href="game.html">Старая 2D-версия</a>
       <div id="menu-best" class="menu-best hidden"></div>
       <div class="tips">
-        <p><strong>Совет:</strong> тигры перед прыжком замирают и грозно рычат — отбегай в сторону!</p>
-        <p><strong>Совет:</strong> под деревом энергия восстанавливается в тени значительно быстрее.</p>
+        <p><strong>Совет:</strong> если монстр близко — экран по краям станет красным, а сердце забиётся быстрее. Беги к деревьям и петляй!</p>
+        <p><strong>Совет:</strong> золотой банан лечит одно сердечко.</p>
       </div>
     </div>
   </div>
@@ -93,33 +102,33 @@
   <div id="pause-screen" class="screen hidden">
     <div class="panel small-panel">
       <h2>Пауза</h2>
-      <p>Джунгли подождут. Передохни под деревом…</p>
+      <p>Монстры подождут… наверное.</p>
       <button id="resume-btn" class="btn btn-primary" type="button">Продолжить</button>
       <button class="btn btn-ghost js-restart" type="button">Начать заново</button>
+      <button id="pause-menu-btn" class="btn btn-ghost" type="button">В главное меню</button>
     </div>
   </div>
 
-  <!-- Upgrade between days -->
-  <div id="upgrade-screen" class="screen hidden">
-    <div class="panel upgrade-panel">
-      <div class="game-badge">РАССВЕТ · ДЕНЬ <span id="next-day-num">2</span></div>
-      <h2>Ты пережил ночь!</h2>
-      <p class="upgrade-sub">Выбери одно усиление на следующий день:</p>
-      <div id="upgrade-cards"></div>
+  <!-- Level complete -->
+  <div id="level-screen" class="screen hidden">
+    <div class="panel small-panel">
+      <div class="game-badge">КОЛЬЦО ПРОЙДЕНО!</div>
+      <h2 id="level-title">День 1 пройден!</h2>
+      <p id="level-stats">Бананов собрано: 6 · Очки: 300</p>
+      <p>Впереди новый день: бананов больше, а монстров — ещё злее и быстрее…</p>
+      <button id="next-day-btn" class="btn btn-primary btn-big" type="button">Следующий день</button>
     </div>
   </div>
 
   <!-- Game over -->
   <div id="gameover-screen" class="screen hidden">
     <div class="panel small-panel">
-      <div class="game-badge danger">ИГРА ОКОНЧЕНА</div>
-      <h2>Обезьяна не выжила…</h2>
-      <p id="death-text">Джунгли оказались беспощадны.</p>
+      <div class="game-badge danger">ПОЙМАЛИ!</div>
+      <h2>Монстр тебя поймал…</h2>
+      <p id="death-text">Обезьянка не успела убежать.</p>
       <div class="stats-grid">
         <div class="stat"><span class="stat-name">Дней прожито</span><span id="stat-days" class="stat-val">0</span></div>
-        <div class="stat"><span class="stat-name">Время</span><span id="stat-time" class="stat-val">0:00</span></div>
-        <div class="stat"><span class="stat-name">Бананов съедено</span><span id="stat-bananas" class="stat-val">0</span></div>
-        <div class="stat"><span class="stat-name">Хищников побеждено</span><span id="stat-kills" class="stat-val">0</span></div>
+        <div class="stat"><span class="stat-name">Бананов собрано</span><span id="stat-bananas" class="stat-val">0</span></div>
         <div class="stat"><span class="stat-name">Очки</span><span id="stat-score" class="stat-val">0</span></div>
         <div class="stat"><span class="stat-name">Рекорд</span><span id="stat-best" class="stat-val">0</span></div>
       </div>
@@ -131,6 +140,7 @@
 
 </div>
 
-<script src="game.js"></script>
+<script src="vendor/three.min.js"></script>
+<script src="game3d.js"></script>
 </body>
 </html>
