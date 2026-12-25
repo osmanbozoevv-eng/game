@@ -82,14 +82,25 @@
 
   <!-- Main menu -->
   <div id="menu-screen" class="screen">
-    <div class="panel menu-panel">
-      <div class="game-badge">3D ХОРРОР · ПОГОНЯ · УРОВНИ</div>
+    <div class="menu-hero">
+      <div class="game-badge">3D ХОРРОР · ПОГОНИ · БОСС</div>
       <h1>Побег<br>обезьянки</h1>
+      <div class="hero-chips">
+        <span class="hero-chip">4 страшные локации</span>
+        <span class="hero-chip">Монстры догоняют</span>
+        <span class="hero-chip">Кокосы против босса</span>
+      </div>
+    </div>
+    <div class="panel menu-panel">
       <p class="menu-text">
         Ты — обезьянка из тёмной лаборатории. Собирай бананы и беги к золотому кольцу,
         пока за тобой гоняются **монстры**. Кидай кокосы, чтобы оглушать их
         (босса нужно 3 раза!), прячься за пилонами и открывай новые локации.
       </p>
+
+      <button id="start-btn" class="btn btn-primary btn-big" type="button">Играть</button>
+      <a class="btn btn-ghost" href="game.html">Старая 2D-версия</a>
+      <div id="menu-best" class="menu-best hidden"></div>
 
       <div class="section-title">Выбери локацию</div>
       <div id="location-cards"></div>
@@ -117,9 +128,6 @@
       </div>
       <p class="quality-note">«Красиво» — тени и блеск, но может греть телефон. Если лагает — включи «Быстро».</p>
 
-      <button id="start-btn" class="btn btn-primary btn-big" type="button">Играть</button>
-      <a class="btn btn-ghost" href="game.html">Старая 2D-версия</a>
-      <div id="menu-best" class="menu-best hidden"></div>
 
       <div class="controls-grid">
         <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> — идти, <kbd>Shift</kbd> — бег, <kbd>Пробел</kbd> — прыжок</div>

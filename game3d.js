@@ -330,6 +330,7 @@
   var windUniform = { value: 0 };
   var perfStep = 0, perfAccum = 0, perfFrames = 0, perfToastShown = false, perfStage = 0;
   var smokePuffs = [], mistSprites = [], birds = [], flyers = [], shafts = [], cagedHeads = [], fogSprites = [];
+  var showGroup = null, showMonkey = null;
   var heartbeatT = 0, lastChaseToast = -10, lastBossToast = -10;
   var clouds = [];
   var bossAlive = null;
@@ -354,7 +355,7 @@
   }
 
   function groundTexture(kind) {
-    return makeCanvasTexture(512, function (g, s) {
+    return makeCanvasTexture(1024, function (g, s) {
       var palettes = {
         grass: ["#4c7f36", "#426e2f", "#578c3f", "#5d9a45", "#3a6629"],
         sand: ["#c2a15c", "#b08d4c", "#d1b06a", "#a98444", "#cbb276"],
@@ -365,34 +366,34 @@
       };
       var pal = palettes[kind] || palettes.grass;
       g.fillStyle = pal[0]; g.fillRect(0, 0, s, s);
-      for (var i = 0; i < 500; i++) {
+      for (var i = 0; i < 900; i++) {
         g.fillStyle = pal[randInt(0, pal.length - 1)];
         g.beginPath();
         g.ellipse(rand(0, s), rand(0, s), rand(8, 44), rand(5, 22), rand(0, 3), 0, Math.PI * 2);
         g.fill();
       }
       // мелкие камешки и зерно земли
-      for (var p = 0; p < 2600; p++) {
+      for (var p = 0; p < 4600; p++) {
         g.fillStyle = "rgba(0,0,0," + rand(0.05, 0.16) + ")";
         g.fillRect(rand(0, s), rand(0, s), rand(1, 3.5), rand(1, 3.5));
       }
-      for (var p2 = 0; p2 < 1200; p2++) {
+      for (var p2 = 0; p2 < 2200; p2++) {
         g.fillStyle = "rgba(255,255,255," + rand(0.03, 0.09) + ")";
         g.fillRect(rand(0, s), rand(0, s), rand(1, 2.5), rand(1, 2.5));
       }
       if (kind === "grass") {
         g.lineWidth = 2; g.lineCap = "round";
-        for (var j = 0; j < 1600; j++) {
+        for (var j = 0; j < 2800; j++) {
           var x = rand(0, s), y = rand(0, s);
           g.strokeStyle = ["#6db355", "#7fc267", "#54863c", "#8fd07a"][randInt(0, 3)];
-          g.beginPath(); g.moveTo(x, y); g.lineTo(x + rand(-4, 4), y - rand(4, 11)); g.stroke();
+          g.beginPath(); g.moveTo(x, y); g.lineTo(x + rand(-7, 7), y - rand(7, 18)); g.stroke();
         }
         for (var t = 0; t < 26; t++) {
           g.fillStyle = "rgba(90,70,40,0.5)";
           g.beginPath(); g.ellipse(rand(0, s), rand(0, s), rand(3, 9), rand(2, 5), rand(0, 3), 0, Math.PI * 2); g.fill();
         }
       } else if (kind === "sand") {
-        for (var k = 0; k < 2400; k++) {
+        for (var k = 0; k < 4200; k++) {
           g.fillStyle = "rgba(120,90,40," + rand(0.1, 0.35) + ")";
           g.fillRect(rand(0, s), rand(0, s), rand(1, 3), rand(1, 3));
         }
@@ -405,8 +406,8 @@
         }
       } else if (kind === "dark") {
         g.strokeStyle = "rgba(16,18,22,0.65)"; g.lineWidth = 4;
-        for (var y2 = 0; y2 <= s; y2 += 64) { g.beginPath(); g.moveTo(0, y2); g.lineTo(s, y2); g.stroke(); }
-        for (var x2 = 0; x2 <= s; x2 += 78) { g.beginPath(); g.moveTo(x2, 0); g.lineTo(x2, s); g.stroke(); }
+        for (var y2 = 0; y2 <= s; y2 += 128) { g.beginPath(); g.moveTo(0, y2); g.lineTo(s, y2); g.stroke(); }
+        for (var x2 = 0; x2 <= s; x2 += 156) { g.beginPath(); g.moveTo(x2, 0); g.lineTo(x2, s); g.stroke(); }
         for (var ck = 0; ck < 18; ck++) {
           g.strokeStyle = "rgba(10,12,16,0.7)"; g.lineWidth = rand(1, 2.5);
           var cx0 = rand(0, s), cy0 = rand(0, s);
@@ -422,7 +423,7 @@
           var cx = rand(0, s), cy = rand(0, s);
           g.beginPath(); g.moveTo(cx, cy);
           for (var seg = 0; seg < 6; seg++) {
-            cx += rand(-56, 56); cy += rand(-56, 56);
+            cx += rand(-100, 100); cy += rand(-100, 100);
             g.lineTo(cx, cy);
           }
           g.stroke();
@@ -431,14 +432,14 @@
       } else if (kind === "concrete" || kind === "concreteDark") {
         // бетон: швы плит, пятна, трещины
         g.strokeStyle = "rgba(12,14,16,0.7)"; g.lineWidth = 5;
-        for (var y3 = 0; y3 <= s; y3 += 128) { g.beginPath(); g.moveTo(0, y3); g.lineTo(s, y3); g.stroke(); }
-        for (var x3 = 0; x3 <= s; x3 += 128) { g.beginPath(); g.moveTo(x3, 0); g.lineTo(x3, s); g.stroke(); }
-        g.strokeStyle = "rgba(255,255,255,0.10)"; g.lineWidth = 2;
-        for (var y4 = 5; y4 <= s; y4 += 128) { g.beginPath(); g.moveTo(0, y4); g.lineTo(s, y4); g.stroke(); }
+        for (var y3 = 0; y3 <= s; y3 += 256) { g.beginPath(); g.moveTo(0, y3); g.lineTo(s, y3); g.stroke(); }
+        for (var x3 = 0; x3 <= s; x3 += 256) { g.beginPath(); g.moveTo(x3, 0); g.lineTo(x3, s); g.stroke(); }
+        g.strokeStyle = "rgba(255,255,255,0.10)"; g.lineWidth = 3;
+        for (var y4 = 9; y4 <= s; y4 += 256) { g.beginPath(); g.moveTo(0, y4); g.lineTo(s, y4); g.stroke(); }
         for (var st5 = 0; st5 < 26; st5++) {
           g.fillStyle = "rgba(10,12,14," + rand(0.10, 0.28) + ")";
           g.beginPath();
-          g.ellipse(rand(0, s), rand(0, s), rand(18, 70), rand(10, 40), rand(0, 3), 0, Math.PI * 2);
+          g.ellipse(rand(0, s), rand(0, s), rand(30, 110), rand(18, 64), rand(0, 3), 0, Math.PI * 2);
           g.fill();
         }
         g.strokeStyle = "rgba(15,17,19,0.65)";
@@ -446,7 +447,7 @@
           g.lineWidth = rand(1, 2.2);
           var cx9 = rand(0, s), cy9 = rand(0, s);
           g.beginPath(); g.moveTo(cx9, cy9);
-          for (var sg2 = 0; sg2 < 4; sg2++) { cx9 += rand(-40, 40); cy9 += rand(-40, 40); g.lineTo(cx9, cy9); }
+          for (var sg2 = 0; sg2 < 4; sg2++) { cx9 += rand(-74, 74); cy9 += rand(-74, 74); g.lineTo(cx9, cy9); }
           g.stroke();
         }
       }
@@ -496,30 +497,30 @@
   }
 
   function barkTexture() {
-    return makeCanvasTexture(256, function (g, s) {
+    return makeCanvasTexture(512, function (g, s) {
       g.fillStyle = "#6d4c2f"; g.fillRect(0, 0, s, s);
-      for (var i = 0; i < 160; i++) {
+      for (var i = 0; i < 300; i++) {
         g.strokeStyle = ["#5d3d22", "#7d5a38", "#4c3018", "#86643f"][randInt(0, 3)];
-        g.lineWidth = rand(2, 7);
+        g.lineWidth = rand(3, 11);
         var x = rand(0, s);
         g.beginPath(); g.moveTo(x, 0);
-        g.bezierCurveTo(x + rand(-9, 9), s * 0.33, x + rand(-9, 9), s * 0.66, x + rand(-6, 6), s);
+        g.bezierCurveTo(x + rand(-16, 16), s * 0.33, x + rand(-16, 16), s * 0.66, x + rand(-10, 10), s);
         g.stroke();
       }
       // глубокие вертикальные трещины
       g.strokeStyle = "rgba(30,18,8,0.8)";
-      for (var t = 0; t < 26; t++) {
-        g.lineWidth = rand(2, 4);
+      for (var t = 0; t < 44; t++) {
+        g.lineWidth = rand(3, 6);
         var tx = rand(0, s);
         g.beginPath(); g.moveTo(tx, rand(0, s * 0.4));
-        g.lineTo(tx + rand(-8, 8), rand(s * 0.5, s));
+        g.lineTo(tx + rand(-14, 14), rand(s * 0.5, s));
         g.stroke();
       }
       // мох снизу
-      for (var m = 0; m < 40; m++) {
+      for (var m = 0; m < 80; m++) {
         g.fillStyle = "rgba(70,110,55," + rand(0.15, 0.45) + ")";
         g.beginPath();
-        g.ellipse(rand(0, s), rand(s * 0.55, s), rand(4, 16), rand(3, 9), rand(0, 3), 0, Math.PI * 2);
+        g.ellipse(rand(0, s), rand(s * 0.55, s), rand(7, 26), rand(5, 15), rand(0, 3), 0, Math.PI * 2);
         g.fill();
       }
     }, 2);
@@ -527,12 +528,12 @@
 
   // Плотная листва для крон деревьев
   function leafTexture() {
-    return makeCanvasTexture(512, function (g, s) {
+    return makeCanvasTexture(1024, function (g, s) {
       g.fillStyle = "#234d22"; g.fillRect(0, 0, s, s);
       var greens = ["#3f8f3a", "#57a34a", "#2e7031", "#6db355", "#478c3f", "#7fc267"];
-      for (var i = 0; i < 900; i++) {
+      for (var i = 0; i < 1700; i++) {
         var x = rand(0, s), y = rand(0, s);
-        var len = rand(14, 42), wid = len * rand(0.32, 0.5);
+        var len = rand(24, 72), wid = len * rand(0.32, 0.5);
         var ang = rand(0, Math.PI * 2);
         g.save();
         g.translate(x, y); g.rotate(ang);
@@ -544,10 +545,10 @@
         g.beginPath(); g.moveTo(-len / 2, 0); g.lineTo(len / 2, 0); g.stroke();
         g.restore();
       }
-      for (var hl = 0; hl < 160; hl++) {
+      for (var hl = 0; hl < 300; hl++) {
         g.fillStyle = "rgba(190,240,170," + rand(0.12, 0.3) + ")";
         g.beginPath();
-        g.ellipse(rand(0, s), rand(0, s), rand(3, 9), rand(2, 5), rand(0, 3), 0, Math.PI * 2);
+        g.ellipse(rand(0, s), rand(0, s), rand(5, 15), rand(3, 8), rand(0, 3), 0, Math.PI * 2);
         g.fill();
       }
     }, 1);
@@ -555,23 +556,23 @@
 
   // Серая шерсть (окрашивается материалом монстра/рук)
   function furTexture() {
-    return makeCanvasTexture(256, function (g, s) {
+    return makeCanvasTexture(512, function (g, s) {
       g.fillStyle = "#b9b9b9"; g.fillRect(0, 0, s, s);
       g.lineCap = "round";
-      for (var i = 0; i < 1400; i++) {
+      for (var i = 0; i < 2600; i++) {
         var x = rand(0, s), y = rand(0, s);
         var shade = randInt(0, 3);
         g.strokeStyle = ["#8f8f8f", "#d4d4d4", "#a5a5a5", "#e2e2e2"][shade];
-        g.lineWidth = rand(1, 2.4);
+        g.lineWidth = rand(1.6, 3.6);
         g.beginPath();
         g.moveTo(x, y);
-        g.lineTo(x + rand(-3, 3), y + rand(7, 18));
+        g.lineTo(x + rand(-5, 5), y + rand(12, 30));
         g.stroke();
       }
-      for (var p = 0; p < 24; p++) {
+      for (var p = 0; p < 40; p++) {
         g.fillStyle = "rgba(70,70,70," + rand(0.06, 0.16) + ")";
         g.beginPath();
-        g.ellipse(rand(0, s), rand(0, s), rand(8, 26), rand(5, 12), rand(0, 3), 0, Math.PI * 2);
+        g.ellipse(rand(0, s), rand(0, s), rand(14, 44), rand(9, 20), rand(0, 3), 0, Math.PI * 2);
         g.fill();
       }
     }, 2);
@@ -701,6 +702,28 @@
     return tex;
   }
 
+  // Витринная фиолетовая обезьяна в главном меню (сидит на постаменте в центре сцены)
+  function buildShowGroup() {
+    showGroup = new THREE.Group();
+    showGroup.userData.showMonkey = true;
+    var pedestal = new THREE.Mesh(new THREE.CylinderGeometry(1.7, 1.95, 0.4, 20), MAT.wall.hall);
+    pedestal.position.y = 0.2;
+    showGroup.add(pedestal);
+    var deco = makeMonsterMesh(0x8b3ff5, "gorilla");
+    deco.root.scale.setScalar(1.12);
+    deco.root.position.y = 0.4;
+    deco.bodyG.position.y = 0.5;
+    deco.legL.rotation.x = -1.5;
+    deco.legR.rotation.x = -1.5;
+    deco.armL.rotation.x = 0.5;
+    deco.armR.rotation.x = 0.5;
+    deco.headG.rotation.x = 0.22;
+    if (deco.jaw) deco.jaw.rotation.x = 0.08;
+    showGroup.add(deco.root);
+    showMonkey = { head: deco.headG, jaw: deco.jaw, body: deco.bodyG };
+    scene.add(showGroup);
+  }
+
   // Градиент для лучей света: яркий сверху, сходит на нет вниз и по краям
   function shaftTexture() {
     var c = document.createElement("canvas");
@@ -822,7 +845,7 @@
     try {
       var maxAniso = 4;
       if (renderer && renderer.capabilities && renderer.capabilities.getMaxAnisotropy) {
-        maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+        maxAniso = Math.min(16, renderer.capabilities.getMaxAnisotropy());
       }
       [MAT.ground.grass, MAT.ground.sand, MAT.ground.dark, MAT.ground.lava,
        MAT.wall.stone, MAT.bark, MAT.leafA, MAT.rock, MAT.fur].forEach(function (m) {
@@ -883,7 +906,7 @@
 
   function initThree() {
     renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 3));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.outputEncoding = THREE.sRGBEncoding;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -995,7 +1018,7 @@
     settings.quality = high ? "high" : "low";
     saveSettings();
     if (!renderer) return;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, high ? 2 : 1.2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, high ? 3 : 1.5));
     var needsUpdate = renderer.shadowMap.enabled !== high;
     renderer.shadowMap.enabled = high;
     if (sunLight) sunLight.castShadow = high;
@@ -2121,9 +2144,9 @@
   }
 
   var MONSTER_TYPES = {
-    gorilla: { scale: [0.98, 1.14], speedMul: 1.0, detect: 17, tints: [0x7b2ff2, 0x8b3ff5], eye: 0xffb84d, armLen: 1.5, armR: [0.11, 0.16], earR: 0.15, horn: 0.3, spikes: 3 },
-    runner: { scale: [0.66, 0.78], speedMul: 1.38, detect: 20, tints: [0xd92b2b, 0xb81f1f], eye: 0xffd23f, armLen: 1.78, armR: [0.09, 0.12], earR: 0.21, horn: 0.18, spikes: 0 },
-    boss: { scale: [1.5, 1.6], speedMul: 0.92, detect: 19, tints: [0x23232b], eye: 0xffffff, armLen: 1.95, armR: [0.17, 0.23], earR: 0.17, horn: 0.52, spikes: 4 }
+    gorilla: { scale: [0.98, 1.14], speedMul: 1.05, detect: 17, tints: [0x7b2ff2, 0x8b3ff5], eye: 0xffb84d, armLen: 1.5, armR: [0.11, 0.16], earR: 0.15, horn: 0.3, spikes: 3 },
+    runner: { scale: [0.66, 0.78], speedMul: 1.32, detect: 20, tints: [0xd92b2b, 0xb81f1f], eye: 0xffd23f, armLen: 1.78, armR: [0.09, 0.12], earR: 0.21, horn: 0.18, spikes: 0 },
+    boss: { scale: [1.5, 1.6], speedMul: 0.98, detect: 19, tints: [0x23232b], eye: 0xffffff, armLen: 1.95, armR: [0.17, 0.23], earR: 0.17, horn: 0.52, spikes: 4 }
   };
 
   function makeMonsterMesh(tint, typeKey) {
@@ -2545,7 +2568,7 @@
     }
 
     var types = monsterTypesFor(d, loc);
-    var baseSpeed = (3.6 + Math.min(d, 6) * 0.3) * loc.monsterSpeedMul * diff.speedMul;
+    var baseSpeed = (4.5 + Math.min(d, 6) * 0.35) * loc.monsterSpeedMul * diff.speedMul;
     types.forEach(function (typeKey) {
       var tc = MONSTER_TYPES[typeKey];
       var mspot = findSpot(20, 9, placedSpots.concat(monsters));
@@ -3996,7 +4019,7 @@
           if (perfStage === 0) {
             // этап 1: мягкое снижение разрешения, тени остаются
             perfStage = 1;
-            if (renderer) renderer.setPixelRatio(1.25);
+            if (renderer) renderer.setPixelRatio(2);
             showToast("Разрешение снижено, чтобы не лагало");
           } else {
             // этап 2: полная быстрая графика
@@ -4008,11 +4031,18 @@
       }
     }
 
+    if (showGroup) showGroup.visible = (state === "menu");
+    if (showMonkey && state === "menu") {
+      showMonkey.head.rotation.y = Math.sin(time * 0.5) * 0.28;
+      showMonkey.head.rotation.x = 0.22 + Math.sin(time * 0.8) * 0.05;
+      if (showMonkey.jaw) showMonkey.jaw.rotation.x = 0.08 + (Math.sin(time * 0.9) > 0.8 ? 0.25 : 0);
+      showMonkey.body.position.y = 0.5 + Math.sin(time * 1.6) * 0.015;
+    }
     if (state === "playing") {
       updateGame(dt, time);
     } else if (state === "menu") {
-      camera.position.set(Math.sin(time * 0.07) * 15, 6.8 + Math.sin(time * 0.13) * 1.3, Math.cos(time * 0.07) * 15);
-      camera.lookAt(0, 1.2, 0);
+      camera.position.set(Math.sin(time * 0.11) * 6.4, 2.0 + Math.sin(time * 0.17) * 0.45, Math.cos(time * 0.11) * 6.4);
+      camera.lookAt(0, 1.15, 0);
       monsters.forEach(function (m) { if (!m.dead) animateMonster(m, dt, 0.4, time); });
       updateAmbient(dt, time);
     } else if (state === "levelcomplete" || state === "gameover" || state === "upgrade") {
@@ -4027,6 +4057,7 @@
   // ---------------- Инициализация ----------------
   try {
     initThree();
+    buildShowGroup();
     attachLook();
     wireSettingsUI();
     selLoc = clamp(selLoc, 0, progress.unlocked);
@@ -4064,6 +4095,7 @@
     get quality() { return settings.quality; },
     throwCoconut: function () { tryThrow(); },
     scene: function () { return scene; },
+    pixelRatio: function () { return renderer ? renderer.getPixelRatio() : 0; },
     get perfStage() { return perfStage; },
     selectLocation: function (i) { selectLocation(i, null); }
   };
