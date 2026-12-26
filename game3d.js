@@ -42,17 +42,17 @@
   // ---------------- Конфигурации ----------------
   var LOCATIONS = [
     {
-      id: "forest", name: "Ночной лес", desc: "Луна, башня и тёмные сосны", bananas: 6, monsters: 1,
-      leafy: 46, bare: 14, stalag: 0, walls: 6, rocks: 16, columns: 0, tufts: 0, flowers: 0,
-      ground: "grass", wall: "stone", border: "forest", decor: "pond",
-      skyTop: 0x030811, skyBottom: 0x0e1c30, fog: 0x0a141f, fogNear: 4.5, fogFar: 38,
-      hemiSky: 0x5f7fa8, hemiGround: 0x0a140e, hemiInt: 0.38, sun: 0xaec6e8, sunInt: 0.45, sunTint: 0xd8e6fa,
+      id: "forest", indoor: true, name: "Страшный особняк", desc: "Комнаты, свечи, камин и туман", bananas: 6, monsters: 1,
+      leafy: 0, bare: 0, stalag: 0, walls: 16, rocks: 12, columns: 20, tufts: 0, flowers: 0,
+      ground: "concreteDark", wall: "hall", border: "hall", decor: "candles",
+      skyTop: 0x07060a, skyBottom: 0x17111d, fog: 0x0e0b12, fogNear: 5, fogFar: 42,
+      hemiSky: 0x776f8c, hemiGround: 0x120e0a, hemiInt: 0.34, sun: 0xaab4cc, sunInt: 0.16, sunTint: 0xcfd8ec,
       monsterSpeedMul: 1.0, lantern: true, butterflies: false,
-      pMode: "float", pColor: 0xcfe4ff, pSize: 0.12, pOpacity: 0.7, pAdd: true
+      pMode: "float", pColor: 0xd8c8a8, pSize: 0.09, pOpacity: 0.55, pAdd: true
     },
     {
-      id: "hall", name: "Бетонный зал", desc: "Лампы, туман и граффити MONKEYS", bananas: 7, monsters: 2,
-      leafy: 0, bare: 0, stalag: 0, walls: 10, rocks: 6, columns: 14, tufts: 0, flowers: 0,
+      id: "hall", indoor: true, name: "Бетонный зал", desc: "Лампы, туман и граффити MONKEYS", bananas: 7, monsters: 2,
+      leafy: 0, bare: 0, stalag: 0, walls: 18, rocks: 12, columns: 26, tufts: 0, flowers: 0,
       ground: "concrete", wall: "hall", border: "hall", decor: "lights",
       skyTop: 0x0a0c0e, skyBottom: 0x14181c, fog: 0x11151a, fogNear: 7, fogFar: 50,
       hemiSky: 0x9fb4c4, hemiGround: 0x1a1c1e, hemiInt: 0.42, sun: 0xd6dee6, sunInt: 0.35, sunTint: 0xffffff,
@@ -60,8 +60,8 @@
       pMode: "float", pColor: 0xd8e4ee, pSize: 0.09, pOpacity: 0.5, pAdd: true
     },
     {
-      id: "corridor", name: "Красный коридор", desc: "Темно и страшно. Включится фонарь", bananas: 8, monsters: 2,
-      leafy: 0, bare: 0, stalag: 0, walls: 12, rocks: 10, columns: 8, tufts: 0, flowers: 0,
+      id: "corridor", indoor: true, name: "Красный коридор", desc: "Темно и страшно. Включится фонарь", bananas: 8, monsters: 2,
+      leafy: 0, bare: 0, stalag: 0, walls: 20, rocks: 16, columns: 14, tufts: 0, flowers: 0,
       ground: "concreteDark", wall: "corridor", border: "corridor", decor: "redlight",
       skyTop: 0x040405, skyBottom: 0x0b0a0c, fog: 0x070708, fogNear: 3.5, fogFar: 30,
       hemiSky: 0x6b4a52, hemiGround: 0x0a0a0c, hemiInt: 0.38, sun: 0x8a97ad, sunInt: 0.12, sunTint: 0xffffff,
@@ -69,8 +69,8 @@
       pMode: "fall", pColor: 0xd8b8b8, pSize: 0.07, pOpacity: 0.5, pAdd: false
     },
     {
-      id: "lab", name: "Лаборатория", desc: "Клетки, зелёная химия и пар", bananas: 9, monsters: 3,
-      leafy: 0, bare: 0, stalag: 0, walls: 8, rocks: 8, columns: 6, tufts: 0, flowers: 0,
+      id: "lab", indoor: true, name: "Лаборатория", desc: "Клетки, зелёная химия и пар", bananas: 9, monsters: 3,
+      leafy: 0, bare: 0, stalag: 0, walls: 14, rocks: 14, columns: 12, tufts: 0, flowers: 0,
       ground: "concrete", wall: "lab", border: "lab", decor: "lava",
       skyTop: 0x06100e, skyBottom: 0x10201c, fog: 0x0c1714, fogNear: 6, fogFar: 44,
       hemiSky: 0xa8d8c8, hemiGround: 0x14201c, hemiInt: 0.45, sun: 0xcfe8dd, sunInt: 0.4, sunTint: 0xd8ffe9,
@@ -294,9 +294,9 @@
   }
 
   // ---------------- Константы и состояние ----------------
-  var WORLD_HALF = 34;
+  var WORLD_HALF = 59; // площадь мира ~3x больше прежней (118x118 м)
   var EYE = 1.62;
-  var EXIT_POS = { x: -27, z: -27 };
+  var EXIT_POS = { x: -52, z: -52 };
 
   var state = "menu"; // menu | playing | paused | upgrade | levelcomplete | gameover
   var day = 1, score = 0, totalBananas = 0, levelTime = 0, elapsed = 0;
@@ -1011,8 +1011,8 @@
     MAT.leafA = new THREE.MeshPhongMaterial({ specular: 0x000000, shininess: 0, map: leafTex, bumpMap: leafTex, bumpScale: 0.45, color: 0xffffff });
     MAT.leafB = new THREE.MeshPhongMaterial({ specular: 0x000000, shininess: 0, map: leafTex, bumpMap: leafTex, bumpScale: 0.45, color: 0xcdf0c0 });
     MAT.leafC = new THREE.MeshPhongMaterial({ specular: 0x000000, shininess: 0, map: leafTex, bumpMap: leafTex, bumpScale: 0.45, color: 0x6d8763 });
-    MAT.pineNeedle = new THREE.MeshPhongMaterial({ specular: 0x0a0f0a, shininess: 6, map: MAT.pineTex, side: THREE.DoubleSide, alphaTest: 0.42, color: 0xc4cfbc });
-    MAT.leafCard = new THREE.MeshPhongMaterial({ specular: 0x0a0f0a, shininess: 6, map: MAT.leafCardTex, side: THREE.DoubleSide, alphaTest: 0.45, color: 0xbcc9b2 });
+    MAT.pineNeedle = new THREE.MeshPhongMaterial({ specular: 0x0a0f0a, shininess: 6, map: MAT.pineTex, side: THREE.DoubleSide, alphaTest: 0.34, color: 0xc4cfbc });
+    MAT.leafCard = new THREE.MeshPhongMaterial({ specular: 0x0a0f0a, shininess: 6, map: MAT.leafCardTex, side: THREE.DoubleSide, alphaTest: 0.34, color: 0xbcc9b2 });
     MAT.tuftDry = new THREE.MeshLambertMaterial({ color: 0xa8905a });
     MAT.rock = new THREE.MeshPhongMaterial({ specular: 0x000000, shininess: 0, map: stoneTex, bumpMap: stoneTex, bumpScale: 0.6, color: 0x9aa294 });
     MAT.rockDark = new THREE.MeshPhongMaterial({ specular: 0x000000, shininess: 0, map: stoneTex, bumpMap: stoneTex, bumpScale: 0.6, color: 0x4c545e });
@@ -1123,7 +1123,7 @@
       sunLight.intensity = loc.sunInt;
     }
     if (renderer) {
-      var exposures = { forest: 0.92, hall: 1.08, corridor: 1.25, lab: 1.05 };
+      var exposures = { forest: 1.04, hall: 1.08, corridor: 1.25, lab: 1.05 };
       renderer.toneMappingExposure = exposures[loc.id] || 1.1;
     }
     startAmbience(loc.id);
@@ -1132,8 +1132,8 @@
       sunSprite.material.color.setHex(loc.sunTint);
       sunSprite.visible = loc.id !== "corridor" && loc.id !== "forest";
     }
-    if (moonSprite) moonSprite.visible = loc.id === "forest";
-    if (starPoints) starPoints.visible = loc.id === "forest";
+    if (moonSprite) moonSprite.visible = loc.ground === "grass";
+    if (starPoints) starPoints.visible = loc.ground === "grass";
     updateSkyColors();
   }
 
@@ -1341,7 +1341,7 @@
 
     applyTheme(loc);
 
-    var ground = new THREE.Mesh(new THREE.PlaneGeometry(130, 130), MAT.ground[loc.ground]);
+    var ground = new THREE.Mesh(new THREE.PlaneGeometry(WORLD_HALF * 2 + 80, WORLD_HALF * 2 + 80), MAT.ground[loc.ground]);
     ground.rotation.x = -Math.PI / 2;
     ground.userData.noCast = true;
     worldGroup.add(ground);
@@ -1372,7 +1372,7 @@
     }
     function randomSpot(spacing, tries) {
       for (var t = 0; t < (tries || 60); t++) {
-        var x = rand(-33, 33), z = rand(-33, 33);
+        var x = rand(-WORLD_HALF + 1.5, WORLD_HALF - 1.5), z = rand(-WORLD_HALF + 1.5, WORLD_HALF - 1.5);
         if (farEnough(x, z, spacing)) return { x: x, z: z };
       }
       return null;
@@ -1469,16 +1469,16 @@
     }
     if (loc.id === "lab") {
       // вольеры с обезьянами и паровыми вентилями
-      makeCage(16, -14, Math.atan2(-16, 14), true, 0x7b2ff2);
-      makeCage(24, -20, Math.atan2(-24, 20) + 0.3, false, 0x7b2ff2);
-      makeCage(-18, 16, Math.atan2(18, -16), true, 0xd92b2b);
+      makeCage(26, -22, Math.atan2(-26, 22), true, 0x7b2ff2);
+      makeCage(37, -31, Math.atan2(-37, 31) + 0.3, false, 0x7b2ff2);
+      makeCage(-28, 24, Math.atan2(28, -24), true, 0xd92b2b);
       var cageLight = new THREE.PointLight(0xbfe8ff, 0.9, 18, 1);
-      cageLight.position.set(16, 4.2, -14);
+      cageLight.position.set(26, 4.2, -22);
       cageLight.visible = qualityHigh;
       worldGroup.add(cageLight);
       fxLights.push(cageLight);
       // бочки с химией
-      [[20.5, -11], [21.4, -10.2], [-15, 19]].forEach(function (bp2) {
+      [[30.5, -19], [31.4, -18.2], [-24, 27]].forEach(function (bp2) {
         var barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 1.05, 12), MAT.barrel);
         barrel.position.set(bp2[0], 0.53, bp2[1]);
         worldGroup.add(barrel);
@@ -1486,7 +1486,7 @@
         placedPts.push({ x: bp2[0], z: bp2[1] });
       });
       // паровые вентили
-      [[12, -19], [-13, 11]].forEach(function (vp) {
+      [[20, -27], [-20, 17]].forEach(function (vp) {
         var vent = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.6, 0.9, 10), MAT.barrel);
         vent.position.set(vp[0], 0.45, vp[1]);
         worldGroup.add(vent);
@@ -1510,22 +1510,22 @@
     }
     if (loc.id === "hall") {
       // главная клетка зала: фиолетовая обезьяна за решёткой
-      makeCage(17, 15, Math.atan2(-17, -15), true, 0x7b2ff2);
+      makeCage(26, 22, Math.atan2(-26, -22), true, 0x7b2ff2);
       var hallLight = new THREE.PointLight(0xdfeaf5, 1.0, 18, 1);
-      hallLight.position.set(17, 4.4, 15);
+      hallLight.position.set(26, 4.4, 22);
       hallLight.visible = qualityHigh;
       worldGroup.add(hallLight);
       fxLights.push(hallLight);
       // штабель ящиков рядом
-      [[13.4, 18.2], [14.4, 18.6], [13.9, 18.3]].forEach(function (cp, ci3) {
+      [[22.4, 25.2], [23.4, 25.6], [22.9, 25.3]].forEach(function (cp, ci3) {
         var crate = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.1, 1.1), MAT.crate);
         crate.position.set(cp[0], ci3 === 2 ? 1.65 : 0.55, cp[1]);
         crate.rotation.y = 0.3 + ci3 * 0.15;
         worldGroup.add(crate);
       });
-      landmarkSpot(13.9, 18.4, 1.2);
+      landmarkSpot(22.9, 25.4, 1.2);
     }
-    if (loc.id === "forest") {
+    if (loc.id === "forest" && loc.decor === "pond") {
       // сторожевая башня с тёплым светом в окне
       var tower = new THREE.Group();
       [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (lp) {
@@ -1648,6 +1648,90 @@
       farNeedleMesh.userData.heavyPine = true;
       worldGroup.add(farNeedleMesh);
     }
+    if (loc.id === "forest" && loc.decor === "candles") {
+      // камин с тёплым огнём
+      var fireplace = new THREE.Group();
+      var fpBody = new THREE.Mesh(new THREE.BoxGeometry(3.4, 2.6, 1.1), MAT.wall.hall);
+      fpBody.position.y = 1.3;
+      fireplace.add(fpBody);
+      var fpHole = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 1.4), new THREE.MeshBasicMaterial({ color: 0x1a0d05 }));
+      fpHole.position.set(0, 0.85, 0.56);
+      fpHole.userData.noCast = true;
+      fireplace.add(fpHole);
+      var fpFlame = new THREE.Sprite(new THREE.SpriteMaterial({ map: MAT.glowTex, color: 0xff8c3a, transparent: true, opacity: 0.75, depthWrite: false, blending: THREE.AdditiveBlending }));
+      fpFlame.scale.set(1.9, 1.5, 1);
+      fpFlame.position.set(0, 0.9, 0.75);
+      fpFlame.userData.noCast = true;
+      fireplace.add(fpFlame);
+      var fpLight = new THREE.PointLight(0xff9a4d, 1.1, 16, 1);
+      fpLight.position.set(0, 1.6, 1.6);
+      fpLight.visible = qualityHigh;
+      fireplace.add(fpLight);
+      fxLights.push(fpLight);
+      fireplace.position.set(16, 0, -18);
+      fireplace.rotation.y = Math.atan2(-16, 18);
+      worldGroup.add(fireplace);
+      landmarkSpot(16, -18, 2.2);
+      // обеденный стол со свечами
+      var table = new THREE.Group();
+      var tableTop = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.18, 1.8), MAT.crate);
+      tableTop.position.y = 1.0;
+      table.add(tableTop);
+      [[-1.8, -0.7], [1.8, -0.7], [-1.8, 0.7], [1.8, 0.7]].forEach(function (lp2) {
+        var leg2 = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 1.0, 10), MAT.bark);
+        leg2.position.set(lp2[0], 0.5, lp2[1]);
+        table.add(leg2);
+      });
+      for (var cd2 = 0; cd2 < 5; cd2++) {
+        var cand2 = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, rand(0.25, 0.5), 10), MAT.tooth);
+        cand2.position.set(rand(-1.8, 1.8), 1.25, rand(-0.6, 0.6));
+        cand2.userData.noCast = true;
+        table.add(cand2);
+        var cgl2 = new THREE.Sprite(new THREE.SpriteMaterial({ map: MAT.glowTex, color: 0xffc478, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending }));
+        cgl2.scale.set(0.85, 0.85, 1);
+        cgl2.position.copy(cand2.position);
+        cgl2.position.y += 0.35;
+        cgl2.userData.noCast = true;
+        table.add(cgl2);
+      }
+      var tableLight = new THREE.PointLight(0xffb45e, 0.9, 13, 1);
+      tableLight.position.set(0, 2.2, 0);
+      tableLight.visible = qualityHigh;
+      table.add(tableLight);
+      fxLights.push(tableLight);
+      table.position.set(-18, 0, 14);
+      table.rotation.y = 0.5;
+      worldGroup.add(table);
+      landmarkSpot(-18, 14, 2.4);
+      // люстра над залом
+      var chand = new THREE.Group();
+      var ringC = new THREE.Mesh(new THREE.TorusGeometry(1.5, 0.09, 10, 28), MAT.bananaGold);
+      chand.add(ringC);
+      var chainC = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 3.4, 8), MAT.barrel);
+      chainC.position.y = 1.8;
+      chainC.userData.noCast = true;
+      chand.add(chainC);
+      for (var ch2 = 0; ch2 < 8; ch2++) {
+        var ca2 = (ch2 / 8) * Math.PI * 2;
+        var cc2 = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 0.34, 10), MAT.tooth);
+        cc2.position.set(Math.cos(ca2) * 1.5, 0.22, Math.sin(ca2) * 1.5);
+        cc2.userData.noCast = true;
+        chand.add(cc2);
+        var cg2 = new THREE.Sprite(new THREE.SpriteMaterial({ map: MAT.glowTex, color: 0xffd9a0, transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending }));
+        cg2.scale.set(1.1, 1.1, 1);
+        cg2.position.set(Math.cos(ca2) * 1.5, 0.55, Math.sin(ca2) * 1.5);
+        cg2.userData.noCast = true;
+        chand.add(cg2);
+      }
+      var chandLight = new THREE.PointLight(0xffc98a, 1.0, 18, 1);
+      chandLight.position.y = -0.3;
+      chandLight.visible = qualityHigh;
+      chand.add(chandLight);
+      fxLights.push(chandLight);
+      chand.position.set(7, 5.4, -9);
+      chand.userData.chandelier = true;
+      worldGroup.add(chand);
+    }
     if (loc.id === "corridor") {
       // стена с неоновым граффити RUN и красной подсветкой
       var runWallG = new THREE.Group();
@@ -1671,26 +1755,26 @@
       runLight.visible = qualityHigh;
       runWallG.add(runLight);
       fxLights.push(runLight);
-      runWallG.position.set(15, 0, -17);
+      runWallG.position.set(24, 0, -26);
       runWallG.rotation.y = Math.atan2(-15, 17);
       worldGroup.add(runWallG);
-      landmarkSpot(15, -17, 2.6);
+      landmarkSpot(24, -26, 2.6);
     }
 
     // лучи света по локациям
     if (loc.id === "corridor") {
-      makeLightShaft(15, -17, 9.5, 9, 1.8, 0xff7a68, 0.16, 0.16);
+      makeLightShaft(24, -26, 9.5, 9, 1.8, 0xff7a68, 0.16, 0.16);
       makeLightShaft(-2, 3, 10, 10, 2.2, 0xd8e4ee, -0.1, 0.10);
       makeLightShaft(-16, 12, 10, 10, 1.8, 0xff6a5e, 0.12, 0.13);
     } else if (loc.id === "hall") {
-      makeLightShaft(13, 11, 11, 11, 2.0, 0xdfeaf5, 0.18, 0.12);
+      makeLightShaft(22, 18, 11, 11, 2.0, 0xdfeaf5, 0.18, 0.12);
       makeLightShaft(-12, -10, 11, 11, 2.4, 0xd8e4ee, 0.14, 0.10);
     } else if (loc.id === "forest") {
       makeLightShaft(6, -6, 10, 10, 2.0, 0xcfe0ff, 0.3, 0.12);
       makeLightShaft(-14, 12, 10, 10, 1.7, 0xbcd4f5, 0.36, 0.10);
       makeLightShaft(-19, -14, 9, 9, 1.6, 0xffd9a8, 0.2, 0.14);
     } else if (loc.id === "lab") {
-      makeLightShaft(16, -14, 10, 10, 2.4, 0x9fe8c8, 0.16, 0.12);
+      makeLightShaft(26, -22, 10, 10, 2.4, 0x9fe8c8, 0.16, 0.12);
     }
 
     // Пучок листьев: несколько сплющенных сфер вокруг точки
@@ -1946,7 +2030,7 @@
         var lgLen = rand(3, 5);
         var lgSpot = null;
         for (var lt = 0; lt < 60 && !lgSpot; lt++) {
-          var lx = rand(-26, 26), lz = rand(-26, 26);
+          var lx = rand(-WORLD_HALF + 6, WORLD_HALF - 6), lz = rand(-WORLD_HALF + 6, WORLD_HALF - 6);
           if (farEnough(lx, lz, lgLen / 2 + 2.2)) lgSpot = { x: lx, z: lz };
         }
         if (!lgSpot) continue;
@@ -1976,9 +2060,9 @@
         worldGroup.add(logG);
         var halfL = lgLen / 2, halfT = 0.45;
         wallColliders.push(alongXLog ? {
-          minX: lgSpot.x - halfL, maxX: lgSpot.x + halfL, minZ: lgSpot.z - halfT, maxZ: lgSpot.z + halfT
+          minX: lgSpot.x - halfL, maxX: lgSpot.x + halfL, minZ: lgSpot.z - halfT, maxZ: lgSpot.z + halfT, h: 0.74
         } : {
-          minX: lgSpot.x - halfT, maxX: lgSpot.x + halfT, minZ: lgSpot.z - halfL, maxZ: lgSpot.z + halfL
+          minX: lgSpot.x - halfT, maxX: lgSpot.x + halfT, minZ: lgSpot.z - halfL, maxZ: lgSpot.z + halfL, h: 0.74
         });
         placedPts.push(lgSpot);
       }
@@ -1991,13 +2075,14 @@
       var alongX = Math.random() < 0.5;
       var wSpot = null;
       for (var wt = 0; wt < 60 && !wSpot; wt++) {
-        var cx = rand(-26, 26), cz = rand(-26, 26);
+        var cx = rand(-WORLD_HALF + 6, WORLD_HALF - 6), cz = rand(-WORLD_HALF + 6, WORLD_HALF - 6);
         if (farEnough(cx, cz, wLen / 2 + 2.5)) wSpot = { x: cx, z: cz };
       }
       if (!wSpot) continue;
       var wall = new THREE.Mesh(
         new THREE.BoxGeometry(alongX ? wLen : wThick, wHeight, alongX ? wThick : wLen), wallMat);
       wall.position.set(wSpot.x, wHeight / 2, wSpot.z);
+      wall.userData.climbWall = true;
       worldGroup.add(wall);
       var cap = new THREE.Mesh(
         new THREE.BoxGeometry(alongX ? wLen + 0.3 : wThick + 0.3, 0.35, alongX ? wThick + 0.3 : wLen + 0.3), wallMat);
@@ -2005,13 +2090,14 @@
       worldGroup.add(cap);
       wallColliders.push({
         minX: wSpot.x - (alongX ? wLen / 2 : wThick / 2), maxX: wSpot.x + (alongX ? wLen / 2 : wThick / 2),
-        minZ: wSpot.z - (alongX ? wThick / 2 : wLen / 2), maxZ: wSpot.z + (alongX ? wThick / 2 : wLen / 2)
+        minZ: wSpot.z - (alongX ? wThick / 2 : wLen / 2), maxZ: wSpot.z + (alongX ? wThick / 2 : wLen / 2),
+        h: wHeight + 0.35
       });
       placedPts.push(wSpot);
     }
 
     // колонны (в помещениях — массивные квадратные пилоны)
-    var indoorCols = (loc.id === "hall" || loc.id === "corridor" || loc.id === "lab");
+    var indoorCols = (loc.indoor);
     for (i = 0; i < loc.columns; i++) {
       spot = randomSpot(3);
       if (!spot) continue;
@@ -2040,7 +2126,7 @@
     var tuftMat = loc.id === "hall" ? MAT.tuftDry : MAT.leafB;
     for (i = 0; i < loc.tufts; i++) {
       var tuft = new THREE.Mesh(tuftGeo, tuftMat);
-      tuft.position.set(rand(-33, 33), 0.34, rand(-33, 33));
+      tuft.position.set(rand(-WORLD_HALF + 1, WORLD_HALF - 1), 0.34, rand(-WORLD_HALF + 1, WORLD_HALF - 1));
       tuft.rotation.y = rand(0, 3);
       tuft.scale.setScalar(rand(0.7, 1.5));
       worldGroup.add(tuft);
@@ -2048,7 +2134,7 @@
     }
 
     // густая трава с ветром (instancing + шейдерный изгиб): перекрещённые пучки, видны со всех сторон
-    if (loc.id === "forest") {
+    if (loc.id === "forest" && loc.ground === "grass") {
       function makeBladeGeo(bw, bh) {
         var pg = new THREE.PlaneGeometry(bw, bh, 1, 3);
         pg.translate(0, bh / 2, 0);
@@ -2169,7 +2255,7 @@
     }
 
     // граница мира
-    var indoorBorder = (loc.id === "hall" || loc.id === "corridor" || loc.id === "lab");
+    var indoorBorder = (loc.indoor);
     if (indoorBorder) {
       var segLen = WORLD_HALF * 2 + 6;
       var mkBorderWall = function (x, z, alongX) {
@@ -2231,8 +2317,8 @@
     if (loc.butterflies) buildButterflies();
 
     // дрейфующие клубы тумана в помещениях (объёмная атмосфера)
-    if (loc.id === "hall" || loc.id === "corridor" || loc.id === "lab") {
-      var fogColorMap = { hall: 0x9fb2c4, corridor: 0x8a4a4a, lab: 0x7fc8ae };
+    if (loc.indoor) {
+      var fogColorMap = { hall: 0x9fb2c4, corridor: 0x8a4a4a, lab: 0x7fc8ae, forest: 0xa89888 };
       for (var fgi = 0; fgi < 10; fgi++) {
         var fogMat = new THREE.SpriteMaterial({
           map: MAT.glowTex, color: fogColorMap[loc.id] || 0x9fb2c4,
@@ -2241,7 +2327,7 @@
         var fogSpr = new THREE.Sprite(fogMat);
         var fsc = rand(9, 17);
         fogSpr.scale.set(fsc, fsc * 0.45, 1);
-        fogSpr.position.set(rand(-34, 34), rand(0.8, 3.2), rand(-34, 34));
+        fogSpr.position.set(rand(-WORLD_HALF + 1, WORLD_HALF - 1), rand(0.8, 3.2), rand(-WORLD_HALF + 1, WORLD_HALF - 1));
         worldGroup.add(fogSpr);
         fogSprites.push({
           sprite: fogSpr, speed: rand(0.35, 0.9) * (Math.random() < 0.5 ? 1 : -1),
@@ -2251,7 +2337,7 @@
     }
 
     // стелющийся туман над ночным лесом
-    if (loc.id === "forest") {
+    if (loc.id === "forest" && loc.decor === "pond") {
       for (var fgi2 = 0; fgi2 < 12; fgi2++) {
         var mistMatF = new THREE.SpriteMaterial({
           map: MAT.glowTex, color: 0x7d9cc0, transparent: true, opacity: 0.05, depthWrite: false
@@ -2269,7 +2355,7 @@
     }
 
     // птицы кружат над локацией
-    if (loc.id === "forest") {
+    if (loc.id === "forest" && loc.decor === "pond") {
       var birdMat = new THREE.MeshBasicMaterial({ color: 0x24313d, side: THREE.DoubleSide });
       for (var bi3 = 0; bi3 < 5; bi3++) {
         var birdG = new THREE.Group();
@@ -2403,6 +2489,44 @@
         worldGroup.add(barrel2);
         circleColliders.push({ x: spot.x, z: spot.z, r: 0.55 });
       }
+    } else if (loc.decor === "candles") {
+      // свечи на полу: маленькие группы восковых свечей с тёплым свечением
+      var placedCandles = [];
+      var candleLights = 0;
+      for (i = 0; i < 12; i++) {
+        spot = findSpot(4, 6.5, placedCandles);
+        placedCandles.push(spot);
+        var candleG = new THREE.Group();
+        candleG.userData.candles = true;
+        for (var cn2 = 0; cn2 < 3; cn2++) {
+          var wax = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.065, rand(0.22, 0.55), 10), MAT.tooth);
+          wax.position.set(rand(-0.22, 0.22), 0.22, rand(-0.22, 0.22));
+          wax.userData.noCast = true;
+          candleG.add(wax);
+        }
+        var candleGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: MAT.glowTex, color: 0xffc478, transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending }));
+        candleGlow.scale.set(1.7, 1.7, 1);
+        candleGlow.position.y = 0.55;
+        candleGlow.userData.noCast = true;
+        candleG.add(candleGlow);
+        var candleStreak = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 5),
+          new THREE.MeshBasicMaterial({ map: MAT.glowTex, color: 0xffb45e, transparent: true, opacity: 0.07, blending: THREE.AdditiveBlending, depthWrite: false }));
+        candleStreak.rotation.x = -Math.PI / 2;
+        candleStreak.position.y = 0.03;
+        candleStreak.userData.noCast = true;
+        candleStreak.userData.noShadow = true;
+        candleG.add(candleStreak);
+        candleG.position.set(spot.x, 0, spot.z);
+        worldGroup.add(candleG);
+        if (candleLights < 3) {
+          var cl2 = new THREE.PointLight(0xffb45e, 0.8, 11, 1);
+          cl2.position.set(spot.x, 1.1, spot.z);
+          cl2.visible = qualityHigh;
+          worldGroup.add(cl2);
+          fxLights.push(cl2);
+          candleLights++;
+        }
+      }
     } else if (loc.decor === "redlight") {
       // аварийные красные лампы с пятнами света на мокром полу
       var placedRed = [];
@@ -2481,20 +2605,21 @@
     }
   }
 
+  // мягкие круглые частицы (с текстурой, без квадратных пиксельных точек)
   function buildAmbientParticles(loc) {
     var n = 130;
     var pos = new Float32Array(n * 3);
     ambientSpeeds = new Float32Array(n);
     for (var i = 0; i < n; i++) {
-      pos[i * 3] = rand(-33, 33);
+      pos[i * 3] = rand(-WORLD_HALF + 1, WORLD_HALF - 1);
       pos[i * 3 + 1] = rand(0.5, 6.5);
-      pos[i * 3 + 2] = rand(-33, 33);
+      pos[i * 3 + 2] = rand(-WORLD_HALF + 1, WORLD_HALF - 1);
       ambientSpeeds[i] = rand(0.25, 0.9);
     }
     ambientGeo = new THREE.BufferGeometry();
     ambientGeo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
     var mat = new THREE.PointsMaterial({
-      color: loc.pColor, size: loc.pSize, transparent: true, opacity: loc.pOpacity,
+      color: loc.pColor, size: loc.pSize, map: MAT.glowTex, transparent: true, opacity: loc.pOpacity,
       depthWrite: false, blending: loc.pAdd ? THREE.AdditiveBlending : THREE.NormalBlending
     });
     ambientPts = new THREE.Points(ambientGeo, mat);
@@ -2513,9 +2638,9 @@
         arr[i * 3 + 1] -= sp * dt * (curLoc().id === "lab" ? 2.2 : 0.55);
         arr[i * 3] += Math.sin(time * 0.9 + i) * dt * 0.5;
         if (arr[i * 3 + 1] < 0.1) {
-          arr[i * 3] = rand(-33, 33);
+          arr[i * 3] = rand(-WORLD_HALF + 1, WORLD_HALF - 1);
           arr[i * 3 + 1] = rand(5.5, 7.5);
-          arr[i * 3 + 2] = rand(-33, 33);
+          arr[i * 3 + 2] = rand(-WORLD_HALF + 1, WORLD_HALF - 1);
         }
       } else {
         arr[i * 3] += Math.sin(time * 0.6 + i * 1.7) * dt * 0.35;
@@ -2640,15 +2765,15 @@
   }
 
   var MONSTER_TYPES = {
-    gorilla: { scale: [0.98, 1.14], speedMul: 1.05, detect: 17, tints: [0x7b2ff2, 0x8b3ff5], eye: 0xffb84d, armLen: 1.5, armR: [0.11, 0.16], earR: 0.15, horn: 0.3, spikes: 3 },
-    runner: { scale: [0.66, 0.78], speedMul: 1.32, detect: 20, tints: [0xd92b2b, 0xb81f1f], eye: 0xffd23f, armLen: 1.78, armR: [0.09, 0.12], earR: 0.21, horn: 0.18, spikes: 0 },
-    boss: { scale: [1.5, 1.6], speedMul: 0.98, detect: 19, tints: [0x23232b], eye: 0xffffff, armLen: 1.95, armR: [0.17, 0.23], earR: 0.17, horn: 0.52, spikes: 4 }
+    gorilla: { scale: [0.98, 1.14], speedMul: 1.05, detect: 17, tints: [0x7b2ff2, 0x8b3ff5], eye: 0xffb84d, armLen: 1.95, armR: [0.11, 0.16], earR: 0.15, horn: 0.3, spikes: 3 },
+    runner: { scale: [0.66, 0.78], speedMul: 1.32, detect: 20, tints: [0xd92b2b, 0xb81f1f], eye: 0xffd23f, armLen: 2.05, armR: [0.09, 0.12], earR: 0.21, horn: 0.18, spikes: 0 },
+    boss: { scale: [1.5, 1.6], speedMul: 0.98, detect: 19, tints: [0x23232b], eye: 0xffffff, armLen: 2.25, armR: [0.17, 0.23], earR: 0.17, horn: 0.52, spikes: 4 }
   };
 
   function makeMonsterMesh(tint, typeKey) {
     var cfg = MONSTER_TYPES[typeKey];
     var root = new THREE.Group();
-    var bodyMat = new THREE.MeshPhongMaterial({ specular: 0x000000, shininess: 0,
+    var bodyMat = new THREE.MeshPhongMaterial({ specular: 0x2a2a33, shininess: 10,
       map: MAT.furTex, bumpMap: MAT.furTex, bumpScale: 0.55, color: tint
     });
     var darkMat = new THREE.MeshPhongMaterial({ specular: 0x000000, shininess: 0,
@@ -2669,12 +2794,13 @@
 
     var torso = new THREE.Mesh(new THREE.SphereGeometry(0.62, 28, 21), bodyMat);
     torso.position.y = 0.52;
-    torso.scale.set(1.08, 1.3, 0.92);
+    torso.scale.set(0.98, 1.38, 0.82);
+    torso.rotation.x = 0.16; // сутулый силуэт
     bodyG.add(torso);
     // плечевой горб — силуэт гориллы
     var hump = new THREE.Mesh(new THREE.SphereGeometry(0.52, 26, 19), bodyMat);
-    hump.position.set(0, 1.02, -0.14);
-    hump.scale.set(1.35, 0.78, 1.05);
+    hump.position.set(0, 1.04, 0.02);
+    hump.scale.set(1.45, 0.82, 1.12);
     bodyG.add(hump);
     // грудные мышцы
     [-1, 1].forEach(function (side) {
@@ -2689,7 +2815,7 @@
     bodyG.add(belly);
 
     for (var si = 0; si < cfg.spikes; si++) {
-      var spike = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.36, 9), MAT.tooth);
+      var spike = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.52, 9), MAT.tooth);
       spike.position.set(0, 1.12 - si * 0.34, -0.46 - si * 0.05);
       spike.rotation.x = -0.45;
       bodyG.add(spike);
@@ -2699,13 +2825,13 @@
     (function () {
       var furParts = [];
       var furCone = new THREE.ConeGeometry(0.09, 0.34, 8);
-      for (var fc2 = 0; fc2 < 30; fc2++) {
+      for (var fc2 = 0; fc2 < 46; fc2++) {
         var fangA = rand(0, Math.PI * 2);
         var fdir2 = new THREE.Vector3(Math.cos(fangA) * rand(0.3, 1), rand(-0.35, 1), -Math.abs(Math.sin(fangA)) - rand(0.2, 0.9)).normalize();
         var fpx = fdir2.x * 0.62, fpy = 0.55 + fdir2.y * 0.72, fpz = fdir2.z * 0.52;
         if (fc2 % 3 === 0) { fpx *= 1.15; fpy = 1.02 + fdir2.y * 0.35; }
         var fq2 = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), fdir2.clone());
-        var fs2 = rand(0.75, 1.5) * (typeKey === "boss" ? 1.35 : 1);
+        var fs2 = rand(0.85, 1.9) * (typeKey === "boss" ? 1.4 : 1);
         furParts.push({
           geo: furCone,
           matrix: new THREE.Matrix4().compose(new THREE.Vector3(fpx, fpy, fpz), fq2, new THREE.Vector3(fs2, fs2 * rand(0.9, 1.5), fs2))
@@ -2725,7 +2851,7 @@
     // клочья шерсти на макушке
     (function () {
       var headTuftParts = [];
-      var tuftGeoH = new THREE.ConeGeometry(0.07, 0.26, 8);
+      var tuftGeoH = new THREE.ConeGeometry(0.09, 0.36, 8);
       for (var hc2 = 0; hc2 < 9; hc2++) {
         var ha2 = rand(0, Math.PI * 2);
         var hd2 = new THREE.Vector3(Math.cos(ha2) * 0.55, 1, Math.sin(ha2) * 0.55 - 0.2).normalize();
@@ -2755,10 +2881,16 @@
       horn.position.set(side * 0.3, 0.44, -0.06);
       horn.rotation.z = side * -0.42;
       headG.add(horn);
-      var eye = new THREE.Mesh(new THREE.SphereGeometry(0.088, 21, 15), eyeMat);
+      var eye = new THREE.Mesh(new THREE.SphereGeometry(0.11, 21, 15), eyeMat);
       eye.position.set(side * 0.17, 0.04, 0.42);
       eye.userData.noCast = true;
       headG.add(eye);
+      // светящиеся в темноте глаза (хоррор-эффект)
+      var eyeGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: MAT.glowTex, color: cfg.eye, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending }));
+      eyeGlow.scale.set(0.46, 0.46, 1);
+      eyeGlow.position.set(side * 0.17, 0.04, 0.46);
+      eyeGlow.userData.noCast = true;
+      headG.add(eyeGlow);
       // скулы
       var cheek = new THREE.Mesh(new THREE.SphereGeometry(0.2, 21, 15), bodyMat);
       cheek.position.set(side * 0.3, -0.14, 0.27);
@@ -2774,20 +2906,20 @@
     nose.position.set(0, -0.07, 0.52);
     headG.add(nose);
     // пасть
-    var mouth = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.24, 0.1), MAT.mouth);
+    var mouth = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.28, 0.1), MAT.mouth);
     mouth.position.set(0, -0.24, 0.47);
     mouth.userData.noCast = true;
     headG.add(mouth);
     // верхние зубы: клыки по краям + мелкие внутри
     [-1, 1].forEach(function (side) {
-      var fang = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.25, 9), MAT.tooth);
+      var fang = new THREE.Mesh(new THREE.ConeGeometry(0.065, 0.36, 9), MAT.tooth);
       fang.position.set(side * 0.17, -0.17, 0.5);
       fang.rotation.x = Math.PI;
       headG.add(fang);
     });
-    for (var ti = -1; ti <= 1; ti++) {
+    for (var ti = -2; ti <= 2; ti++) {
       var toothTop = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.13, 8), MAT.tooth);
-      toothTop.position.set(ti * 0.1, -0.15, 0.53);
+      toothTop.position.set(ti * 0.085, -0.15, 0.53);
       toothTop.rotation.x = Math.PI;
       headG.add(toothTop);
     }
@@ -2803,9 +2935,9 @@
     tongue.position.set(0, -0.02, 0.24);
     tongue.rotation.x = 0.12;
     jawG.add(tongue);
-    for (var tj = -1; tj <= 1; tj++) {
+    for (var tj = -2; tj <= 2; tj++) {
       var toothBot = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.12, 8), MAT.tooth);
-      toothBot.position.set(tj * 0.11, 0.03, 0.42);
+      toothBot.position.set(tj * 0.09, 0.03, 0.42);
       jawG.add(toothBot);
     }
     // звёздочки оглушения над головой
@@ -2852,7 +2984,7 @@
         finger.position.set(fi * 0.1, -cfg.armLen * 0.5, 0.2);
         finger.rotation.x = 1.15;
         fore.add(finger);
-        var claw = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.22, 8), MAT.tooth);
+        var claw = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.34, 8), MAT.tooth);
         claw.position.set(fi * 0.1, -cfg.armLen * 0.52, 0.3);
         claw.rotation.x = Math.PI * 0.62;
         fore.add(claw);
@@ -2978,6 +3110,10 @@
       var d = dist2d(x, z, c.x, c.z);
       if (d < c.r * 1.05) hgt = Math.max(hgt, rockSupport(c, d));
     }
+    for (var wi2 = 0; wi2 < wallColliders.length; wi2++) {
+      var w2 = wallColliders[wi2];
+      if (w2.h && x >= w2.minX && x <= w2.maxX && z >= w2.minZ && z <= w2.maxZ) hgt = Math.max(hgt, w2.h);
+    }
     return hgt;
   }
 
@@ -3000,6 +3136,7 @@
     }
     for (i = 0; i < wallColliders.length; i++) {
       var w = wallColliders[i];
+      if (w.h && feetY > 0.01 && feetY >= w.h - 1.35) continue;
       var nx = clamp(pos.x, w.minX, w.maxX);
       var nz = clamp(pos.z, w.minZ, w.maxZ);
       dx = pos.x - nx; dz = pos.z - nz;
@@ -3396,7 +3533,7 @@
     minimapBase.width = size; minimapBase.height = size;
     var g = minimapBase.getContext("2d");
     var loc = curLoc();
-    g.fillStyle = loc.id === "corridor" ? "#141114" : loc.id === "lab" ? "#0e2a22" : loc.id === "hall" ? "#23282e" : "#14261a";
+    g.fillStyle = loc.id === "corridor" ? "#141114" : loc.id === "lab" ? "#0e2a22" : "#232028";
     g.fillRect(0, 0, size, size);
     var i;
     for (i = 0; i < 160; i++) {
@@ -4104,7 +4241,7 @@
     // дрейфующий объёмный туман в помещениях
     fogSprites.forEach(function (fs2) {
       fs2.sprite.position.x += dt * fs2.speed;
-      if (fs2.sprite.position.x > 36) fs2.sprite.position.x = -36;
+      if (fs2.sprite.position.x > WORLD_HALF + 2) fs2.sprite.position.x = -WORLD_HALF - 2;
       fs2.sprite.material.opacity = fs2.baseOp * (0.75 + 0.25 * Math.sin(time * 0.4 + fs2.phase));
     });
     // лучи света мягко «дышат»
