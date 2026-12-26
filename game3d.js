@@ -356,7 +356,7 @@
   }
 
   function groundTexture(kind) {
-    return makeCanvasTexture(1024, function (g, s) {
+    return makeCanvasTexture(2048, function (g, s) {
       var palettes = {
         grass: ["#1d3020", "#182a1b", "#223824", "#29422a", "#132216"],
         sand: ["#c2a15c", "#b08d4c", "#d1b06a", "#a98444", "#cbb276"],
@@ -367,24 +367,24 @@
       };
       var pal = palettes[kind] || palettes.grass;
       g.fillStyle = pal[0]; g.fillRect(0, 0, s, s);
-      for (var i = 0; i < 900; i++) {
+      for (var i = 0; i < 3400; i++) {
         g.fillStyle = pal[randInt(0, pal.length - 1)];
         g.beginPath();
         g.ellipse(rand(0, s), rand(0, s), rand(8, 44), rand(5, 22), rand(0, 3), 0, Math.PI * 2);
         g.fill();
       }
       // мелкие камешки и зерно земли
-      for (var p = 0; p < 4600; p++) {
+      for (var p = 0; p < 9500; p++) {
         g.fillStyle = "rgba(0,0,0," + rand(0.05, 0.16) + ")";
         g.fillRect(rand(0, s), rand(0, s), rand(1, 3.5), rand(1, 3.5));
       }
-      for (var p2 = 0; p2 < 2200; p2++) {
+      for (var p2 = 0; p2 < 4500; p2++) {
         g.fillStyle = "rgba(255,255,255," + rand(0.03, 0.09) + ")";
         g.fillRect(rand(0, s), rand(0, s), rand(1, 2.5), rand(1, 2.5));
       }
       if (kind === "grass") {
         g.lineWidth = 2; g.lineCap = "round";
-        for (var j = 0; j < 2800; j++) {
+        for (var j = 0; j < 5200; j++) {
           var x = rand(0, s), y = rand(0, s);
           g.strokeStyle = ["#2f5527", "#3d6832", "#26471f", "#4a7539"][randInt(0, 3)];
           g.beginPath(); g.moveTo(x, y); g.lineTo(x + rand(-7, 7), y - rand(7, 18)); g.stroke();
@@ -459,11 +459,11 @@
           g.stroke();
         }
       }
-    }, 12);
+    }, 16);
   }
 
   function stoneTexture() {
-    return makeCanvasTexture(512, function (g, s) {
+    return makeCanvasTexture(1024, function (g, s) {
       g.fillStyle = "#8d8d84"; g.fillRect(0, 0, s, s);
       var rowH = 64, brickW = 128;
       for (var y = 0, row = 0; y < s; y += rowH, row++) {
@@ -505,9 +505,9 @@
   }
 
   function barkTexture() {
-    return makeCanvasTexture(512, function (g, s) {
+    return makeCanvasTexture(1024, function (g, s) {
       g.fillStyle = "#6d4c2f"; g.fillRect(0, 0, s, s);
-      for (var i = 0; i < 300; i++) {
+      for (var i = 0; i < 680; i++) {
         g.strokeStyle = ["#5d3d22", "#7d5a38", "#4c3018", "#86643f"][randInt(0, 3)];
         g.lineWidth = rand(3, 11);
         var x = rand(0, s);
@@ -517,7 +517,7 @@
       }
       // глубокие вертикальные трещины
       g.strokeStyle = "rgba(30,18,8,0.8)";
-      for (var t = 0; t < 44; t++) {
+      for (var t = 0; t < 95; t++) {
         g.lineWidth = rand(3, 6);
         var tx = rand(0, s);
         g.beginPath(); g.moveTo(tx, rand(0, s * 0.4));
@@ -525,7 +525,7 @@
         g.stroke();
       }
       // мох снизу
-      for (var m = 0; m < 80; m++) {
+      for (var m = 0; m < 170; m++) {
         g.fillStyle = "rgba(70,110,55," + rand(0.15, 0.45) + ")";
         g.beginPath();
         g.ellipse(rand(0, s), rand(s * 0.55, s), rand(7, 26), rand(5, 15), rand(0, 3), 0, Math.PI * 2);
@@ -536,12 +536,12 @@
 
   // Плотная листва для крон деревьев
   function leafTexture() {
-    return makeCanvasTexture(1024, function (g, s) {
+    return makeCanvasTexture(2048, function (g, s) {
       g.fillStyle = "#234d22"; g.fillRect(0, 0, s, s);
       var greens = ["#3f8f3a", "#57a34a", "#2e7031", "#6db355", "#478c3f", "#7fc267"];
-      for (var i = 0; i < 1700; i++) {
+      for (var i = 0; i < 3500; i++) {
         var x = rand(0, s), y = rand(0, s);
-        var len = rand(24, 72), wid = len * rand(0.32, 0.5);
+        var len = rand(34, 104), wid = len * rand(0.32, 0.5);
         var ang = rand(0, Math.PI * 2);
         g.save();
         g.translate(x, y); g.rotate(ang);
@@ -553,7 +553,7 @@
         g.beginPath(); g.moveTo(-len / 2, 0); g.lineTo(len / 2, 0); g.stroke();
         g.restore();
       }
-      for (var hl = 0; hl < 300; hl++) {
+      for (var hl = 0; hl < 450; hl++) {
         g.fillStyle = "rgba(190,240,170," + rand(0.12, 0.3) + ")";
         g.beginPath();
         g.ellipse(rand(0, s), rand(0, s), rand(5, 15), rand(3, 8), rand(0, 3), 0, Math.PI * 2);
@@ -564,20 +564,20 @@
 
   // Серая шерсть (окрашивается материалом монстра/рук)
   function furTexture() {
-    return makeCanvasTexture(512, function (g, s) {
+    return makeCanvasTexture(1024, function (g, s) {
       g.fillStyle = "#b9b9b9"; g.fillRect(0, 0, s, s);
       g.lineCap = "round";
-      for (var i = 0; i < 4400; i++) {
+      for (var i = 0; i < 8200; i++) {
         var x = rand(0, s), y = rand(0, s);
         var shade = randInt(0, 3);
         g.strokeStyle = ["#8f8f8f", "#d4d4d4", "#a5a5a5", "#e2e2e2"][shade];
-        g.lineWidth = rand(1.8, 4.2);
+        g.lineWidth = rand(2.4, 5.6);
         g.beginPath();
         g.moveTo(x, y);
-        g.lineTo(x + rand(-5, 5), y + rand(16, 38));
+        g.lineTo(x + rand(-5, 5), y + rand(26, 60));
         g.stroke();
       }
-      for (var p = 0; p < 40; p++) {
+      for (var p = 0; p < 75; p++) {
         g.fillStyle = "rgba(70,70,70," + rand(0.06, 0.16) + ")";
         g.beginPath();
         g.ellipse(rand(0, s), rand(0, s), rand(14, 44), rand(9, 20), rand(0, 3), 0, Math.PI * 2);
@@ -713,34 +713,34 @@
   // Хвоя с прозрачным фоном: рваный силуэт еловых «юбок» вместо гладких конусов
   function pineNeedleTexture() {
     var c = document.createElement("canvas");
-    c.width = 512; c.height = 512;
+    c.width = 1024; c.height = 1024;
     var g = c.getContext("2d");
     g.clearRect(0, 0, 512, 512);
     g.lineCap = "round";
     var darks = ["#14261a", "#1b3520", "#25452a", "#2f522f", "#1e3a22"];
-    for (var i = 0; i < 1600; i++) {
-      var x = rand(0, 512), y = rand(-10, 512);
+    for (var i = 0; i < 2800; i++) {
+      var x = rand(0, 1024), y = rand(-16, 1024);
       g.strokeStyle = darks[randInt(0, darks.length - 1)];
       g.lineWidth = rand(1.6, 3.4);
       g.beginPath();
       g.moveTo(x, y);
-      g.quadraticCurveTo(x + rand(-5, 5), y + rand(8, 20), x + rand(-9, 9), y + rand(17, 44));
+      g.quadraticCurveTo(x + rand(-5, 5), y + rand(13, 32), x + rand(-9, 9), y + rand(26, 66));
       g.stroke();
     }
-    for (var b = 0; b < 90; b++) {
-      var bx = rand(0, 512), by = rand(0, 512), ba = rand(0, Math.PI * 2), bl = rand(28, 70);
+    for (var b = 0; b < 150; b++) {
+      var bx = rand(0, 1024), by = rand(0, 1024), ba = rand(0, Math.PI * 2), bl = rand(42, 105);
       g.strokeStyle = "rgba(38,28,18,0.85)";
       g.lineWidth = rand(2, 4);
       g.beginPath(); g.moveTo(bx, by);
       g.lineTo(bx + Math.cos(ba) * bl, by + Math.sin(ba) * bl);
       g.stroke();
     }
-    for (var hl = 0; hl < 280; hl++) {
-      var hx = rand(0, 512), hy = rand(0, 512);
+    for (var hl = 0; hl < 450; hl++) {
+      var hx = rand(0, 1024), hy = rand(0, 1024);
       g.strokeStyle = "rgba(110,160,90," + rand(0.25, 0.55) + ")";
       g.lineWidth = rand(1.1, 2);
       g.beginPath(); g.moveTo(hx, hy);
-      g.lineTo(hx + rand(-4, 4), hy + rand(8, 20));
+      g.lineTo(hx + rand(-4, 4), hy + rand(13, 32));
       g.stroke();
     }
     var tex = new THREE.CanvasTexture(c);
@@ -754,22 +754,22 @@
   // Листья с прозрачным фоном для «карточек» крон и кустов
   function leafCardTexture() {
     var c = document.createElement("canvas");
-    c.width = 512; c.height = 512;
+    c.width = 1024; c.height = 1024;
     var g = c.getContext("2d");
     g.clearRect(0, 0, 512, 512);
     g.lineCap = "round";
     for (var tw = 0; tw < 46; tw++) {
-      var tx = rand(0, 512), ty = rand(0, 512);
+      var tx = rand(0, 1024), ty = rand(0, 1024);
       g.strokeStyle = "rgba(52,38,24,0.8)";
       g.lineWidth = rand(1.5, 3);
       g.beginPath(); g.moveTo(tx, ty);
-      g.lineTo(tx + rand(-60, 60), ty + rand(-60, 60));
+      g.lineTo(tx + rand(-95, 95), ty + rand(-95, 95));
       g.stroke();
     }
     var greens = ["#2a4f27", "#355f2f", "#40693a", "#4f7d40", "#243f21"];
-    for (var i = 0; i < 320; i++) {
-      var x = rand(0, 512), y = rand(0, 512);
-      var len = rand(26, 68), wid = len * rand(0.34, 0.48), ang = rand(0, Math.PI * 2);
+    for (var i = 0; i < 440; i++) {
+      var x = rand(0, 1024), y = rand(0, 1024);
+      var len = rand(42, 108), wid = len * rand(0.34, 0.48), ang = rand(0, Math.PI * 2);
       g.save();
       g.translate(x, y); g.rotate(ang);
       g.fillStyle = greens[randInt(0, greens.length - 1)];
@@ -778,10 +778,10 @@
       g.beginPath(); g.moveTo(-len / 2, 0); g.lineTo(len / 2, 0); g.stroke();
       g.restore();
     }
-    for (var hl2 = 0; hl2 < 60; hl2++) {
+    for (var hl2 = 0; hl2 < 100; hl2++) {
       g.fillStyle = "rgba(140,190,110," + rand(0.3, 0.6) + ")";
       g.beginPath();
-      g.ellipse(rand(0, 512), rand(0, 512), rand(6, 15), rand(3, 8), rand(0, 3), 0, Math.PI * 2);
+      g.ellipse(rand(0, 1024), rand(0, 1024), rand(10, 24), rand(5, 12), rand(0, 3), 0, Math.PI * 2);
       g.fill();
     }
     var tex = new THREE.CanvasTexture(c);
@@ -877,16 +877,34 @@
     return geo;
   }
   function makeRockGeo(r) {
-    var geo = new THREE.IcosahedronGeometry(r, 1);
+    var geo = new THREE.IcosahedronGeometry(r, 4);
     var p = geo.getAttribute("position");
     var v = new THREE.Vector3();
     for (var i = 0; i < p.count; i++) {
       v.fromBufferAttribute(p, i);
-      var s = 1 + (hash3(v.x * 2.7 + 4.1, v.y * 2.7, v.z * 2.7) - 0.5) * 0.62;
-      v.multiplyScalar(s);
+      // гладкий низкочастотный шум: камень бугристый, но без кристаллических граней
+      var nse = Math.sin(v.x * 2.9 + 1.3) * Math.sin(v.y * 2.4 + 0.7)
+        + 0.7 * Math.sin(v.z * 3.7 + v.x * 1.9 + 2.1)
+        + 0.45 * Math.sin((v.x + v.y) * 5.3 + v.z * 1.7);
+      v.multiplyScalar(1 + nse * 0.16);
       p.setXYZ(i, v.x, v.y, v.z);
     }
-    var g2 = geo.index ? geo.toNonIndexed() : geo;
+    // склейка дублирующихся вершин граней -> настоящие гладкие нормали
+    var src = geo.index ? geo.toNonIndexed() : geo;
+    var sp = src.getAttribute("position"), su = src.getAttribute("uv");
+    var keyMap = {}, posArr = [], uvArr = [], idxArr = [];
+    for (var vi = 0; vi < sp.count; vi++) {
+      var vx = sp.getX(vi), vy = sp.getY(vi), vz = sp.getZ(vi);
+      var vu = su ? su.getX(vi) : 0, vv = su ? su.getY(vi) : 0;
+      var key = Math.round(vx * 400) + "," + Math.round(vy * 400) + "," + Math.round(vz * 400) + "," + Math.round(vu * 200) + "," + Math.round(vv * 200);
+      var id = keyMap[key];
+      if (id === undefined) { id = posArr.length / 3; keyMap[key] = id; posArr.push(vx, vy, vz); uvArr.push(vu, vv); }
+      idxArr.push(id);
+    }
+    var g2 = new THREE.BufferGeometry();
+    g2.setAttribute("position", new THREE.Float32BufferAttribute(posArr, 3));
+    if (su) g2.setAttribute("uv", new THREE.Float32BufferAttribute(uvArr, 2));
+    g2.setIndex(idxArr);
     g2.computeVertexNormals();
     return g2;
   }
@@ -898,7 +916,7 @@
     var pedestal = new THREE.Mesh(new THREE.CylinderGeometry(1.7, 1.95, 0.4, 20), MAT.wall.hall);
     pedestal.position.y = 0.2;
     showGroup.add(pedestal);
-    var trim = new THREE.Mesh(new THREE.TorusGeometry(1.72, 0.06, 8, 28), MAT.bananaGold);
+    var trim = new THREE.Mesh(new THREE.TorusGeometry(1.72, 0.06, 12, 40), MAT.bananaGold);
     trim.rotation.x = Math.PI / 2;
     trim.position.y = 0.38;
     trim.userData.noCast = true;
@@ -969,7 +987,7 @@
       concreteDark: groundMat("concreteDark")
     };
     var stoneTex = stoneTexture();
-    stoneTex.repeat.set(2, 2);
+    stoneTex.repeat.set(3, 3);
     function wallMat(tint) {
       return new THREE.MeshPhongMaterial({ specular: 0x000000, shininess: 0, map: stoneTex, bumpMap: stoneTex, bumpScale: 0.7, color: tint });
     }
@@ -996,8 +1014,8 @@
     MAT.pineNeedle = new THREE.MeshPhongMaterial({ specular: 0x0a0f0a, shininess: 6, map: MAT.pineTex, side: THREE.DoubleSide, alphaTest: 0.42, color: 0xc4cfbc });
     MAT.leafCard = new THREE.MeshPhongMaterial({ specular: 0x0a0f0a, shininess: 6, map: MAT.leafCardTex, side: THREE.DoubleSide, alphaTest: 0.45, color: 0xbcc9b2 });
     MAT.tuftDry = new THREE.MeshLambertMaterial({ color: 0xa8905a });
-    MAT.rock = new THREE.MeshPhongMaterial({ specular: 0x000000, shininess: 0, map: stoneTex, bumpMap: stoneTex, bumpScale: 0.6, color: 0x9aa294, flatShading: true });
-    MAT.rockDark = new THREE.MeshPhongMaterial({ specular: 0x000000, shininess: 0, map: stoneTex, bumpMap: stoneTex, bumpScale: 0.6, color: 0x4c545e, flatShading: true });
+    MAT.rock = new THREE.MeshPhongMaterial({ specular: 0x000000, shininess: 0, map: stoneTex, bumpMap: stoneTex, bumpScale: 0.6, color: 0x9aa294 });
+    MAT.rockDark = new THREE.MeshPhongMaterial({ specular: 0x000000, shininess: 0, map: stoneTex, bumpMap: stoneTex, bumpScale: 0.6, color: 0x4c545e });
     MAT.mountain = new THREE.MeshLambertMaterial({ color: 0x232f3c });
     var furTex = furTexture();
     MAT.furTex = furTex;
@@ -1332,7 +1350,7 @@
     for (var ci = 0; ci < 7; ci++) {
       var cloud = new THREE.Group();
       for (var cj = 0; cj < 4; cj++) {
-        var puff = new THREE.Mesh(new THREE.SphereGeometry(rand(2.2, 4.2), 10, 8), MAT.cloud);
+        var puff = new THREE.Mesh(new THREE.SphereGeometry(rand(2.2, 4.2), 16, 12), MAT.cloud);
         puff.position.set(cj * rand(2.4, 3.6) - 5, rand(-0.5, 0.5), rand(-1.5, 1.5));
         puff.scale.y = 0.45;
         puff.userData.noCast = true;
@@ -1443,7 +1461,7 @@
       var ma = (mi2 / 9) * Math.PI * 2 + rand(-0.15, 0.15);
       var md = rand(58, 86);
       var mh = rand(16, 31);
-      var mountain = new THREE.Mesh(jitterGeo(new THREE.ConeGeometry(rand(13, 22), mh, 7, 3), 0.16, 0.35), MAT.mountain);
+      var mountain = new THREE.Mesh(jitterGeo(new THREE.ConeGeometry(rand(13, 22), mh, 13, 4), 0.16, 0.35), MAT.mountain);
       mountain.position.set(Math.cos(ma) * md, mh / 2 - 3, Math.sin(ma) * md);
       mountain.rotation.y = rand(0, 3);
       mountain.userData.noCast = true;
@@ -1511,7 +1529,7 @@
       // сторожевая башня с тёплым светом в окне
       var tower = new THREE.Group();
       [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (lp) {
-        var leg = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.13, 5.6, 7), MAT.bark);
+        var leg = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.13, 5.6, 10), MAT.bark);
         leg.position.set(lp[0] * 0.95, 2.7, lp[1] * 0.95);
         leg.rotation.z = -lp[0] * 0.1;
         leg.rotation.x = lp[1] * 0.1;
@@ -1571,7 +1589,7 @@
       // вход в пещеру: скальная арка с тёплым светом внутри
       var entrance = new THREE.Group();
       [-1.9, 1.9].forEach(function (rx) {
-        var rockSide = new THREE.Mesh(new THREE.DodecahedronGeometry(rand(1.9, 2.3), 0), MAT.rockDark);
+        var rockSide = new THREE.Mesh(makeRockGeo(rand(1.9, 2.3)), MAT.rockDark);
         rockSide.position.set(rx, 1.4, 0);
         rockSide.scale.y = 1.25;
         entrance.add(rockSide);
@@ -1609,13 +1627,13 @@
         var pd2 = rand(42, 54);
         var ph3 = rand(10, 17);
         var pfx = Math.cos(pa) * pd2, pfz = Math.sin(pa) * pd2;
-        farBark.push({ geo: new THREE.CylinderGeometry(0.22, 0.5, ph3 * 0.34, 7), matrix: matAt(pfx, ph3 * 0.17, pfz) });
+        farBark.push({ geo: new THREE.CylinderGeometry(0.22, 0.5, ph3 * 0.34, 10), matrix: matAt(pfx, ph3 * 0.17, pfz) });
         for (var fti = 0; fti < 3; fti++) {
           var ftr = (1 - fti / 3) * rand(2.2, 3.0) + 0.7;
           var fth = ph3 * 0.36;
           var fty = ph3 * (0.26 + fti * 0.2);
           farNeedle.push({
-            geo: jitterGeo(new THREE.ConeGeometry(ftr, fth, 12, 2, true), 0.3, 1.1),
+            geo: jitterGeo(new THREE.ConeGeometry(ftr, fth, 18, 3, true), 0.3, 1.1),
             matrix: matAt(pfx, fty + fth / 2, pfz, 0, rand(0, 3), 0)
           });
         }
@@ -1709,15 +1727,15 @@
       var h = rand(4.2, 6.2);
       var lean = rand(-0.09, 0.09);
       var barkParts = [], leafParts = [];
-      barkParts.push({ geo: new THREE.CylinderGeometry(0.24, 0.5, h, 9), matrix: matAt(lean * h * 0.4, h / 2, 0, 0, 0, lean) });
-      barkParts.push({ geo: new THREE.CylinderGeometry(0.5, 0.95, 0.8, 9), matrix: matAt(0, 0.4, 0) });
+      barkParts.push({ geo: new THREE.CylinderGeometry(0.24, 0.5, h, 14), matrix: matAt(lean * h * 0.4, h / 2, 0, 0, 0, lean) });
+      barkParts.push({ geo: new THREE.CylinderGeometry(0.5, 0.95, 0.8, 14), matrix: matAt(0, 0.4, 0) });
       // корни-лапы
       for (var rd2 = 0; rd2 < 5; rd2++) {
         var ra2 = (rd2 / 5) * Math.PI * 2 + rand(-0.3, 0.3);
         var rm3 = new THREE.Matrix4().makeTranslation(Math.cos(ra2) * 0.55, 0.3, Math.sin(ra2) * 0.55);
         rm3.multiply(new THREE.Matrix4().makeRotationY(-ra2));
         rm3.multiply(new THREE.Matrix4().makeRotationZ(1.15));
-        barkParts.push({ geo: new THREE.ConeGeometry(0.17, rand(0.9, 1.4), 6), matrix: rm3 });
+        barkParts.push({ geo: new THREE.ConeGeometry(0.17, rand(0.9, 1.4), 10), matrix: rm3 });
       }
       var topX = lean * h;
       for (var br2 = 0; br2 < 4; br2++) {
@@ -1728,7 +1746,7 @@
         var bMid2 = new THREE.Vector3().addVectors(bFrom, bTo2).multiplyScalar(0.5);
         var bQuat2 = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), bDir2.clone().normalize());
         barkParts.push({
-          geo: new THREE.CylinderGeometry(0.06, 0.13, bDir2.length(), 6),
+          geo: new THREE.CylinderGeometry(0.06, 0.13, bDir2.length(), 10),
           matrix: new THREE.Matrix4().compose(bMid2, bQuat2, new THREE.Vector3(1, 1, 1))
         });
       }
@@ -1767,15 +1785,15 @@
       var lx = Math.cos(leanA) * lean * h, lz = Math.sin(leanA) * lean * h;
       var barkParts = [], needleParts = [];
       // ствол с сужением и корневым наплывом
-      barkParts.push({ geo: new THREE.CylinderGeometry(0.15, 0.38, h, 9), matrix: matAt(lx * 0.5, h / 2, lz * 0.5, lz * 0.1, 0, -lx * 0.1) });
-      barkParts.push({ geo: new THREE.CylinderGeometry(0.34, 0.74, 0.9, 9), matrix: matAt(0, 0.42, 0) });
+      barkParts.push({ geo: new THREE.CylinderGeometry(0.15, 0.38, h, 14), matrix: matAt(lx * 0.5, h / 2, lz * 0.5, lz * 0.1, 0, -lx * 0.1) });
+      barkParts.push({ geo: new THREE.CylinderGeometry(0.34, 0.74, 0.9, 14), matrix: matAt(0, 0.42, 0) });
       // корни-лапы
       for (var rd = 0; rd < 5; rd++) {
         var ra = (rd / 5) * Math.PI * 2 + rand(-0.25, 0.25);
         var rm2 = new THREE.Matrix4().makeTranslation(Math.cos(ra) * 0.5, 0.34, Math.sin(ra) * 0.5);
         rm2.multiply(new THREE.Matrix4().makeRotationY(-ra));
         rm2.multiply(new THREE.Matrix4().makeRotationZ(1.18));
-        barkParts.push({ geo: new THREE.ConeGeometry(0.15, rand(0.9, 1.35), 6), matrix: rm2 });
+        barkParts.push({ geo: new THREE.ConeGeometry(0.15, rand(0.9, 1.35), 10), matrix: rm2 });
       }
       // ярусы хвои: рваные юбки + поникшие ветви с карточками хвои на концах
       var tiersP = 4;
@@ -1785,7 +1803,7 @@
         var th2 = h * 0.30;
         var cxp = lx * (ty2 / h), czp = lz * (ty2 / h);
         needleParts.push({
-          geo: jitterGeo(new THREE.ConeGeometry(trr, th2, 14, 3, true), 0.3, 1.6),
+          geo: jitterGeo(new THREE.ConeGeometry(trr, th2, 22, 4, true), 0.3, 1.6),
           matrix: matAt(cxp, ty2 + th2 / 2, czp, 0, rand(0, 3), 0)
         });
         var nb = 5;
@@ -1802,7 +1820,7 @@
           var bMid = new THREE.Vector3().addVectors(bStart, bEnd).multiplyScalar(0.5);
           var bQuat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), bDir.clone().normalize());
           var bm2 = new THREE.Matrix4().compose(bMid, bQuat, new THREE.Vector3(1, 1, 1));
-          barkParts.push({ geo: new THREE.CylinderGeometry(0.02, 0.05, bLen, 5), matrix: bm2 });
+          barkParts.push({ geo: new THREE.CylinderGeometry(0.02, 0.05, bLen, 8), matrix: bm2 });
           for (var cp3 = 0; cp3 < 2; cp3++) {
             var cs3 = rand(1.15, 1.75);
             needleParts.push({
@@ -1814,7 +1832,7 @@
           }
         }
       }
-      needleParts.push({ geo: jitterGeo(new THREE.ConeGeometry(0.55, 1.3, 10, 2, true), 0.3, 1.8), matrix: matAt(lx, h + 0.25, lz) });
+      needleParts.push({ geo: jitterGeo(new THREE.ConeGeometry(0.55, 1.3, 16, 3, true), 0.3, 1.8), matrix: matAt(lx, h + 0.25, lz) });
       var barkMesh = new THREE.Mesh(mergeTransformed(barkParts), MAT.bark);
       tree.add(barkMesh);
       var needleMesh = new THREE.Mesh(mergeTransformed(needleParts), MAT.pineNeedle);
@@ -1840,7 +1858,7 @@
         var mid = new THREE.Vector3().addVectors(a, b).multiplyScalar(0.5);
         var q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize());
         barkParts.push({
-          geo: new THREE.CylinderGeometry(r2, r1, d.length(), 6),
+          geo: new THREE.CylinderGeometry(r2, r1, d.length(), 10),
           matrix: new THREE.Matrix4().compose(mid, q, new THREE.Vector3(1, 1, 1))
         });
       }
@@ -1848,7 +1866,7 @@
       var kneeX = rand(-0.35, 0.35);
       addSeg(0, 0, 0, kneeX * 0.5, h * 0.52, 0, 0.4, 0.24);
       addSeg(kneeX * 0.5, h * 0.52, 0, kneeX, h, 0, 0.24, 0.12);
-      barkParts.push({ geo: new THREE.CylinderGeometry(0.4, 0.8, 0.7, 8), matrix: matAt(0, 0.32, 0) });
+      barkParts.push({ geo: new THREE.CylinderGeometry(0.4, 0.8, 0.7, 12), matrix: matAt(0, 0.32, 0) });
       // узловатые ветви с сучьями
       for (var b5 = 0; b5 < 5; b5++) {
         var ba5 = (b5 / 5) * Math.PI * 2 + rand(-0.4, 0.4);
@@ -1879,7 +1897,7 @@
 
     function makeStalagmite(x, z) {
       var r = rand(0.8, 1.6), h = rand(2.2, 5);
-      var cone = new THREE.Mesh(jitterGeo(new THREE.ConeGeometry(r, h, 9, 3), 0.22, 1.2), MAT.rockDark);
+      var cone = new THREE.Mesh(jitterGeo(new THREE.ConeGeometry(r, h, 14, 4), 0.22, 1.2), MAT.rockDark);
       cone.position.set(x, h / 2, z);
       worldGroup.add(cone);
       circleColliders.push({ x: x, z: z, r: r * 0.72 });
@@ -1908,14 +1926,16 @@
     for (i = 0; i < loc.rocks; i++) {
       spot = randomSpot(3);
       if (!spot) continue;
-      var s = rand(0.7, 1.7);
+      var s = rand(0.6, 1.35);
       var rock = new THREE.Mesh(makeRockGeo(s), loc.id === "corridor" ? MAT.rockDark : MAT.rock);
       rock.userData.heavyRock = true;
       rock.position.set(spot.x, s * 0.42, spot.z);
       rock.rotation.set(rand(0, 3), rand(0, 3), rand(0, 3));
-      rock.scale.y = rand(0.55, 0.85);
+      var rockSY = rand(0.5, 0.75);
+      rock.scale.y = rockSY;
       worldGroup.add(rock);
-      circleColliders.push({ x: spot.x, z: spot.z, r: s * 0.95 });
+      // на камень можно запрыгнуть: h — высота его вершины
+      circleColliders.push({ x: spot.x, z: spot.z, r: s * 0.95, h: s * 0.42 + s * rockSY * 1.12 });
       placedPts.push(spot);
     }
 
@@ -2301,7 +2321,7 @@
       }
       for (i = 0; i < 9; i++) {
         var a = (i / 9) * Math.PI * 2;
-        var st = new THREE.Mesh(new THREE.DodecahedronGeometry(rand(0.3, 0.55), 0), MAT.rock);
+        var st = new THREE.Mesh(makeRockGeo(rand(0.3, 0.55)), MAT.rock);
         st.position.set(spot.x + Math.cos(a) * 3.3, 0.18, spot.z + Math.sin(a) * 3.3);
         worldGroup.add(st);
       }
@@ -2446,7 +2466,7 @@
         lavaPools.push({ outer: pool, inner: poolIn, phase: rand(0, 9) });
         for (var ri = 0; ri < 5; ri++) {
           var ra = rand(0, Math.PI * 2);
-          var rk = new THREE.Mesh(new THREE.DodecahedronGeometry(rand(0.3, 0.6), 0), MAT.rockDark);
+          var rk = new THREE.Mesh(makeRockGeo(rand(0.3, 0.6)), MAT.rockDark);
           rk.position.set(spot.x + Math.cos(ra) * (r + 0.4), 0.2, spot.z + Math.sin(ra) * (r + 0.4));
           worldGroup.add(rk);
         }
@@ -2534,21 +2554,21 @@
     armsGroup = new THREE.Group();
     function makeArm(side) {
       var g = new THREE.Group();
-      var upper = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.075, 0.58, 8), MAT.fur);
+      var upper = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.075, 0.58, 15), MAT.fur);
       upper.position.y = -0.29;
       upper.userData.noShadow = true;
       g.add(upper);
-      var cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.1, 8), MAT.skin);
+      var cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.1, 15), MAT.skin);
       cuff.position.y = -0.52;
       cuff.userData.noShadow = true;
       g.add(cuff);
-      var hand = new THREE.Mesh(new THREE.SphereGeometry(0.105, 10, 8), MAT.skin);
+      var hand = new THREE.Mesh(new THREE.SphereGeometry(0.105, 22, 16), MAT.skin);
       hand.position.set(0, -0.62, 0.02);
       hand.scale.set(1, 0.75, 1.25);
       hand.userData.noShadow = true;
       g.add(hand);
       for (var f = -1; f <= 1; f++) {
-        var finger = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.028, 0.17, 6), MAT.skin);
+        var finger = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.028, 0.17, 13), MAT.skin);
         finger.position.set(f * 0.055, -0.72, 0.07);
         finger.rotation.x = 0.55;
         finger.userData.noShadow = true;
@@ -2561,7 +2581,7 @@
     }
     armL = makeArm(-1);
     armR = makeArm(1);
-    var mini = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.028, 6, 12, 2.2), MAT.banana);
+    var mini = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.028, 10, 20, 2.2), MAT.banana);
     mini.position.set(0, -0.68, 0.1);
     mini.rotation.set(0.4, 0.2, 2.4);
     mini.userData.noShadow = true;
@@ -2578,7 +2598,7 @@
     var g = new THREE.Group();
     var mat = golden ? MAT.bananaGold : MAT.banana;
     for (var i = -1; i <= 1; i++) {
-      var arc = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.1, 8, 14, 2.2), mat);
+      var arc = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.1, 14, 26, 2.2), mat);
       arc.position.set(i * 0.1, 0.08, i * 0.04);
       arc.rotation.z = -0.75 + i * 0.42;
       arc.rotation.y = i * 0.3;
@@ -2589,7 +2609,7 @@
     stem.rotation.z = 0.35;
     g.add(stem);
     var ring = new THREE.Mesh(
-      new THREE.TorusGeometry(0.9, 0.045, 8, 28),
+      new THREE.TorusGeometry(0.9, 0.045, 14, 40),
       new THREE.MeshBasicMaterial({ color: golden ? 0xffd23f : 0xffe98a, transparent: true, opacity: 0.85 })
     );
     ring.rotation.x = Math.PI / 2;
@@ -2601,7 +2621,7 @@
 
   var coconutGeoShared = null;
   function makeCoconutCluster() {
-    if (!coconutGeoShared) coconutGeoShared = new THREE.SphereGeometry(0.24, 10, 8);
+    if (!coconutGeoShared) coconutGeoShared = new THREE.SphereGeometry(0.24, 20, 14);
     var g = new THREE.Group();
     [[0, 0.24, 0], [0.3, 0.24, 0.12], [-0.28, 0.24, 0.14]].forEach(function (p) {
       var c = new THREE.Mesh(coconutGeoShared, MAT.coconut);
@@ -2609,7 +2629,7 @@
       g.add(c);
     });
     var ring = new THREE.Mesh(
-      new THREE.TorusGeometry(0.68, 0.04, 8, 24),
+      new THREE.TorusGeometry(0.68, 0.04, 12, 36),
       new THREE.MeshBasicMaterial({ color: 0xd7a16b, transparent: true, opacity: 0.8 })
     );
     ring.rotation.x = Math.PI / 2;
@@ -2640,36 +2660,36 @@
     bodyG.position.y = 0.95;
     root.add(bodyG);
     // контактная тень под монстром (земля не «плывёт» под ногами)
-    var contactShadow = new THREE.Mesh(new THREE.CircleGeometry(0.95, 18), MAT.shadowBlob);
+    var contactShadow = new THREE.Mesh(new THREE.CircleGeometry(0.95, 30), MAT.shadowBlob);
     contactShadow.rotation.x = -Math.PI / 2;
     contactShadow.position.y = 0.03;
     contactShadow.userData.noShadow = true;
     contactShadow.userData.contactShadow = true;
     root.add(contactShadow);
 
-    var torso = new THREE.Mesh(new THREE.SphereGeometry(0.62, 16, 13), bodyMat);
+    var torso = new THREE.Mesh(new THREE.SphereGeometry(0.62, 28, 21), bodyMat);
     torso.position.y = 0.52;
     torso.scale.set(1.08, 1.3, 0.92);
     bodyG.add(torso);
     // плечевой горб — силуэт гориллы
-    var hump = new THREE.Mesh(new THREE.SphereGeometry(0.52, 14, 11), bodyMat);
+    var hump = new THREE.Mesh(new THREE.SphereGeometry(0.52, 26, 19), bodyMat);
     hump.position.set(0, 1.02, -0.14);
     hump.scale.set(1.35, 0.78, 1.05);
     bodyG.add(hump);
     // грудные мышцы
     [-1, 1].forEach(function (side) {
-      var pec = new THREE.Mesh(new THREE.SphereGeometry(0.3, 10, 8), darkMat);
+      var pec = new THREE.Mesh(new THREE.SphereGeometry(0.3, 22, 16), darkMat);
       pec.position.set(side * 0.27, 0.82, 0.44);
       pec.scale.set(1, 0.85, 0.62);
       bodyG.add(pec);
     });
-    var belly = new THREE.Mesh(new THREE.SphereGeometry(0.42, 12, 10), MAT.belly);
+    var belly = new THREE.Mesh(new THREE.SphereGeometry(0.42, 24, 18), MAT.belly);
     belly.position.set(0, 0.42, 0.32);
     belly.scale.set(0.9, 1.15, 0.62);
     bodyG.add(belly);
 
     for (var si = 0; si < cfg.spikes; si++) {
-      var spike = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.36, 6), MAT.tooth);
+      var spike = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.36, 9), MAT.tooth);
       spike.position.set(0, 1.12 - si * 0.34, -0.46 - si * 0.05);
       spike.rotation.x = -0.45;
       bodyG.add(spike);
@@ -2678,7 +2698,7 @@
     // клочья шерсти: слитый частокол конусов по спине и плечам — рваный живой силуэт
     (function () {
       var furParts = [];
-      var furCone = new THREE.ConeGeometry(0.09, 0.34, 5);
+      var furCone = new THREE.ConeGeometry(0.09, 0.34, 8);
       for (var fc2 = 0; fc2 < 30; fc2++) {
         var fangA = rand(0, Math.PI * 2);
         var fdir2 = new THREE.Vector3(Math.cos(fangA) * rand(0.3, 1), rand(-0.35, 1), -Math.abs(Math.sin(fangA)) - rand(0.2, 0.9)).normalize();
@@ -2699,13 +2719,13 @@
     var headG = new THREE.Group();
     headG.position.set(0, 1.34, 0.12);
     bodyG.add(headG);
-    var skull = new THREE.Mesh(new THREE.SphereGeometry(0.47, 16, 13), bodyMat);
+    var skull = new THREE.Mesh(new THREE.SphereGeometry(0.47, 28, 21), bodyMat);
     skull.scale.set(1.02, 0.97, 0.98);
     headG.add(skull);
     // клочья шерсти на макушке
     (function () {
       var headTuftParts = [];
-      var tuftGeoH = new THREE.ConeGeometry(0.07, 0.26, 5);
+      var tuftGeoH = new THREE.ConeGeometry(0.07, 0.26, 8);
       for (var hc2 = 0; hc2 < 9; hc2++) {
         var ha2 = rand(0, Math.PI * 2);
         var hd2 = new THREE.Vector3(Math.cos(ha2) * 0.55, 1, Math.sin(ha2) * 0.55 - 0.2).normalize();
@@ -2727,25 +2747,25 @@
     browRidge.rotation.x = 0.18;
     headG.add(browRidge);
     [-1, 1].forEach(function (side) {
-      var ear = new THREE.Mesh(new THREE.SphereGeometry(cfg.earR, 9, 7), MAT.belly);
+      var ear = new THREE.Mesh(new THREE.SphereGeometry(cfg.earR, 21, 15), MAT.belly);
       ear.position.set(side * 0.46, 0.12, -0.02);
       ear.scale.set(0.45, 1, 1);
       headG.add(ear);
-      var horn = new THREE.Mesh(new THREE.ConeGeometry(0.09, cfg.horn, 6), MAT.tooth);
+      var horn = new THREE.Mesh(new THREE.ConeGeometry(0.09, cfg.horn, 9), MAT.tooth);
       horn.position.set(side * 0.3, 0.44, -0.06);
       horn.rotation.z = side * -0.42;
       headG.add(horn);
-      var eye = new THREE.Mesh(new THREE.SphereGeometry(0.088, 9, 7), eyeMat);
+      var eye = new THREE.Mesh(new THREE.SphereGeometry(0.088, 21, 15), eyeMat);
       eye.position.set(side * 0.17, 0.04, 0.42);
       eye.userData.noCast = true;
       headG.add(eye);
       // скулы
-      var cheek = new THREE.Mesh(new THREE.SphereGeometry(0.2, 9, 7), bodyMat);
+      var cheek = new THREE.Mesh(new THREE.SphereGeometry(0.2, 21, 15), bodyMat);
       cheek.position.set(side * 0.3, -0.14, 0.27);
       cheek.scale.set(0.8, 1, 0.9);
       headG.add(cheek);
     });
-    var muzzle = new THREE.Mesh(new THREE.SphereGeometry(0.3, 13, 10), MAT.belly);
+    var muzzle = new THREE.Mesh(new THREE.SphereGeometry(0.3, 25, 18), MAT.belly);
     muzzle.position.set(0, -0.16, 0.31);
     muzzle.scale.set(1.22, 0.78, 0.85);
     headG.add(muzzle);
@@ -2760,13 +2780,13 @@
     headG.add(mouth);
     // верхние зубы: клыки по краям + мелкие внутри
     [-1, 1].forEach(function (side) {
-      var fang = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.25, 6), MAT.tooth);
+      var fang = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.25, 9), MAT.tooth);
       fang.position.set(side * 0.17, -0.17, 0.5);
       fang.rotation.x = Math.PI;
       headG.add(fang);
     });
     for (var ti = -1; ti <= 1; ti++) {
-      var toothTop = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.13, 5), MAT.tooth);
+      var toothTop = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.13, 8), MAT.tooth);
       toothTop.position.set(ti * 0.1, -0.15, 0.53);
       toothTop.rotation.x = Math.PI;
       headG.add(toothTop);
@@ -2775,7 +2795,7 @@
     var jawG = new THREE.Group();
     jawG.position.set(0, -0.22, 0.1);
     headG.add(jawG);
-    var jawMesh = new THREE.Mesh(new THREE.SphereGeometry(0.3, 12, 9), MAT.belly);
+    var jawMesh = new THREE.Mesh(new THREE.SphereGeometry(0.3, 24, 17), MAT.belly);
     jawMesh.position.set(0, -0.07, 0.2);
     jawMesh.scale.set(1.08, 0.52, 1.05);
     jawG.add(jawMesh);
@@ -2784,7 +2804,7 @@
     tongue.rotation.x = 0.12;
     jawG.add(tongue);
     for (var tj = -1; tj <= 1; tj++) {
-      var toothBot = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.12, 5), MAT.tooth);
+      var toothBot = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.12, 8), MAT.tooth);
       toothBot.position.set(tj * 0.11, 0.03, 0.42);
       jawG.add(toothBot);
     }
@@ -2792,7 +2812,7 @@
     var starsG = new THREE.Group();
     starsG.position.y = 0.72;
     for (var sti = 0; sti < 3; sti++) {
-      var starBall = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 6),
+      var starBall = new THREE.Mesh(new THREE.SphereGeometry(0.09, 20, 14),
         new THREE.MeshBasicMaterial({ color: 0xffd23f }));
       var sa = (sti / 3) * Math.PI * 2;
       starBall.position.set(Math.cos(sa) * 0.32, 0, Math.sin(sa) * 0.32);
@@ -2806,11 +2826,11 @@
       var sh = new THREE.Group();
       sh.position.set(side * 0.62, 0.98, 0);
       // плечевой сустав
-      var shoulderBall = new THREE.Mesh(new THREE.SphereGeometry(cfg.armR[1] * 1.25, 10, 8), bodyMat);
+      var shoulderBall = new THREE.Mesh(new THREE.SphereGeometry(cfg.armR[1] * 1.25, 22, 16), bodyMat);
       shoulderBall.position.y = -0.04;
       sh.add(shoulderBall);
       // плечо
-      var upper = new THREE.Mesh(new THREE.CylinderGeometry(cfg.armR[0], cfg.armR[1], cfg.armLen * 0.52, 9), bodyMat);
+      var upper = new THREE.Mesh(new THREE.CylinderGeometry(cfg.armR[0], cfg.armR[1], cfg.armLen * 0.52, 16), bodyMat);
       upper.position.y = -cfg.armLen * 0.26;
       upper.rotation.x = 0.1;
       sh.add(upper);
@@ -2819,20 +2839,20 @@
       fore.position.y = -cfg.armLen * 0.52;
       fore.rotation.x = -0.16;
       sh.add(fore);
-      var forearm = new THREE.Mesh(new THREE.CylinderGeometry(cfg.armR[1] * 1.05, cfg.armR[0] * 0.9, cfg.armLen * 0.46, 9), darkMat);
+      var forearm = new THREE.Mesh(new THREE.CylinderGeometry(cfg.armR[1] * 1.05, cfg.armR[0] * 0.9, cfg.armLen * 0.46, 16), darkMat);
       forearm.position.y = -cfg.armLen * 0.23;
       fore.add(forearm);
       // кулак с костяшками
-      var fist = new THREE.Mesh(new THREE.SphereGeometry(0.21, 11, 9), darkMat);
+      var fist = new THREE.Mesh(new THREE.SphereGeometry(0.21, 23, 17), darkMat);
       fist.position.set(0, -cfg.armLen * 0.48, 0.03);
       fist.scale.set(1.05, 0.78, 1.35);
       fore.add(fist);
       for (var fi = -1; fi <= 1; fi++) {
-        var finger = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.045, 0.2, 6), darkMat);
+        var finger = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.045, 0.2, 13), darkMat);
         finger.position.set(fi * 0.1, -cfg.armLen * 0.5, 0.2);
         finger.rotation.x = 1.15;
         fore.add(finger);
-        var claw = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.22, 5), MAT.tooth);
+        var claw = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.22, 8), MAT.tooth);
         claw.position.set(fi * 0.1, -cfg.armLen * 0.52, 0.3);
         claw.rotation.x = Math.PI * 0.62;
         fore.add(claw);
@@ -2847,17 +2867,17 @@
     function makeLeg(side) {
       var hip = new THREE.Group();
       hip.position.set(side * 0.28, 0.95, 0);
-      var thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.16, 0.52, 9), bodyMat);
+      var thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.16, 0.52, 16), bodyMat);
       thigh.position.y = -0.26;
       hip.add(thigh);
-      var shin = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.13, 0.42, 9), darkMat);
+      var shin = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.13, 0.42, 16), darkMat);
       shin.position.y = -0.7;
       hip.add(shin);
       var foot = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.13, 0.46), darkMat);
       foot.position.set(0, -0.92, 0.1);
       hip.add(foot);
       for (var toi = -1; toi <= 1; toi++) {
-        var toe = new THREE.Mesh(new THREE.SphereGeometry(0.075, 8, 6), darkMat);
+        var toe = new THREE.Mesh(new THREE.SphereGeometry(0.075, 20, 14), darkMat);
         toe.position.set(toi * 0.1, -0.93, 0.34);
         hip.add(toe);
       }
@@ -2873,10 +2893,10 @@
       tailG = new THREE.Group();
       tailG.position.set(0, 0.42, -0.48);
       tailG.rotation.x = -0.85;
-      var tailSeg = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.035, 0.95, 8), darkMat);
+      var tailSeg = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.035, 0.95, 15), darkMat);
       tailSeg.position.y = -0.47;
       tailG.add(tailSeg);
-      var tailTip = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.26, 6), MAT.tooth);
+      var tailTip = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.26, 9), MAT.tooth);
       tailTip.position.y = -1.0;
       tailTip.rotation.x = Math.PI;
       tailG.add(tailTip);
@@ -2897,7 +2917,7 @@
     var lintel = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.75, 1.0), MAT.wall.stone);
     lintel.position.y = 4.65;
     g.add(lintel);
-    var ring = new THREE.Mesh(new THREE.TorusGeometry(1.4, 0.17, 10, 36), ringMat);
+    var ring = new THREE.Mesh(new THREE.TorusGeometry(1.4, 0.17, 14, 48), ringMat);
     ring.position.set(0, 2.35, 0.15);
     g.add(ring);
     var beam = new THREE.Mesh(
@@ -2945,13 +2965,32 @@
     return { x: rand(-20, 20), z: rand(-20, 20) };
   }
 
-  function resolveCollisions(pos, radius) {
+  // Высота поверхности камня (купол) на расстоянии d от центра, h — высота вершины
+  function rockSupport(c, d) {
+    var t = clamp(d / (c.r * 1.15), 0, 1);
+    return c.h * (0.45 + 0.55 * Math.sqrt(Math.max(0, 1 - t * t)));
+  }
+  function supportHeight(x, z) {
+    var hgt = 0;
+    for (var i = 0; i < circleColliders.length; i++) {
+      var c = circleColliders[i];
+      if (!c.h) continue;
+      var d = dist2d(x, z, c.x, c.z);
+      if (d < c.r * 1.05) hgt = Math.max(hgt, rockSupport(c, d));
+    }
+    return hgt;
+  }
+
+  function resolveCollisions(pos, radius, feetY) {
+    feetY = feetY || 0;
     var i, c, dx, dz, d, minD;
     for (i = 0; i < circleColliders.length; i++) {
       c = circleColliders[i];
       dx = pos.x - c.x; dz = pos.z - c.z;
       minD = c.r + radius;
       d = Math.sqrt(dx * dx + dz * dz);
+      // в прыжке или стоя на камне не выталкиваем: ноги выше поверхности камня
+      if (c.h && feetY > 0.01 && feetY >= rockSupport(c, d) - 0.45) continue;
       if (d > 0.001 && d < minD) {
         pos.x = c.x + dx / d * minD;
         pos.z = c.z + dz / d * minD;
@@ -3203,7 +3242,7 @@
   function tryJump() {
     if (state !== "playing") return;
     if (player.grounded) {
-      player.vy = 4.4 * mods.jumpMul;
+      player.vy = 6.2 * mods.jumpMul;
       player.grounded = false;
       sfx.jump();
     }
@@ -3873,16 +3912,22 @@
     p.z += (p.vz + p.kz) * dt;
 
     var posObj = { x: p.x, z: p.z };
-    resolveCollisions(posObj, 0.55);
+    resolveCollisions(posObj, 0.55, p.jumpY);
     p.x = posObj.x; p.z = posObj.z;
 
     if (!p.grounded) {
-      p.vy -= 11 * dt;
+      p.vy -= 14 * dt;
       p.jumpY += p.vy * dt;
-      if (p.jumpY <= 0) {
+      var supLand = supportHeight(p.x, p.z);
+      if (p.vy <= 0 && p.jumpY <= supLand) {
         if (p.vy < -3.5) { p.landT = 0.22; p.landAmt = Math.min(0.17, -p.vy * 0.014); }
-        p.jumpY = 0; p.vy = 0; p.grounded = true;
+        p.jumpY = supLand; p.vy = 0; p.grounded = true;
       }
+    } else {
+      // стоим на камне: следуем за поверхностью вниз по склону, с края — падаем
+      var supGround = supportHeight(p.x, p.z);
+      if (p.jumpY > supGround + 0.55) { p.grounded = false; p.vy = 0; }
+      else p.jumpY = supGround;
     }
 
     var hSpeed = Math.sqrt(p.vx * p.vx + p.vz * p.vz);
