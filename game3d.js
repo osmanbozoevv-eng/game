@@ -12,7 +12,7 @@
    "hitmarker", "letterbox-top", "letterbox-bottom", "boss-intro", "crosshair", "toast",
    "joystick", "joystick-stick", "touch-buttons", "btn-sprint", "btn-jump", "btn-throw", "look-hint",
    "three-error", "menu-screen", "start-btn", "menu-best", "location-cards", "skin-name",
-   "skin-0", "skin-1", "skin-2", "skin-3", "diff-0", "diff-1", "diff-2", "quality-high", "quality-low",
+   "skin-0", "skin-1", "skin-2", "skin-3", "diff-0", "diff-1", "diff-2", "quality-high", "quality-low", "quality-ultra",
    "pause-screen", "resume-btn", "pause-menu-btn",
    "upgrade-screen", "upgrade-cards",
    "level-screen", "level-title", "level-stats", "level-stars", "level-unlock", "loc-continue-btn", "loc-menu-btn",
@@ -95,7 +95,7 @@
   var UPGRADES = [
     { id: "boots", badge: "»", name: "Быстрые ноги", desc: "+12% к скорости бега и ходьбы." },
     { id: "heart", badge: "+1", name: "Большое сердце", desc: "+1 к максимуму сердец, и сразу лечение на 1." },
-    { id: "stamina", badge: "СИЛЫ", name: "Второй запас сил", desc: "Силы восстанавливаются на 40% быстрее." },
+    { id: "stamina", badge: "БЕГ", name: "Ветер в лапах", desc: "+12% к скорости бега. Усталости нет — беги всегда!" },
     { id: "camo", badge: "ТЕНЬ", name: "Лесной камуфляж", desc: "Монстры замечают тебя на 20% дальше — то есть реже." },
     { id: "bag", badge: "×3", name: "Сумка кокосов", desc: "+3 кокоса сейчас, а оглушённые монстры лежат дольше." },
     { id: "nose", badge: "НЮХ", name: "Острый нюх", desc: "Бананы и кокосы подбираются с заметно большего расстояния." },
@@ -104,7 +104,7 @@
   ];
 
   function defaultMods() {
-    return { speedMul: 1, staminaRegenMul: 1, detectMul: 1, pickupR: 1.55, stunMul: 1, jumpMul: 1, scoreDayMul: 1 };
+    return { speedMul: 1, sprintMul: 1, staminaRegenMul: 1, detectMul: 1, pickupR: 1.55, stunMul: 1, jumpMul: 1, scoreDayMul: 1 };
   }
 
   // ---------------- Сохранение ----------------
@@ -123,7 +123,7 @@
   var settings = loadJSON("monkey3dSettings", { skin: 0, diff: 1, quality: "high", loc: 0 });
   if (typeof settings.skin !== "number") settings.skin = 0;
   if (typeof settings.diff !== "number" || settings.diff < 0 || settings.diff > 2) settings.diff = 1;
-  if (settings.quality !== "low" && settings.quality !== "high") settings.quality = "high";
+  if (settings.quality !== "low" && settings.quality !== "high" && settings.quality !== "ultra") settings.quality = "high";
   if (typeof settings.loc !== "number") settings.loc = 0;
 
   var progress = loadJSON("monkey3dProgress", { unlocked: 0, stars: [0, 0, 0, 0] });
@@ -302,7 +302,8 @@
   var day = 1, score = 0, totalBananas = 0, levelTime = 0, elapsed = 0;
   var endless = false;
   var mods = defaultMods();
-  var qualityHigh = settings.quality === "high";
+  var qualityMode = settings.quality;
+  var qualityHigh = qualityMode !== "low";
 
   var player = {
     x: 0, z: 0, vx: 0, vz: 0, kx: 0, kz: 0,
@@ -1223,6 +1224,7 @@
     camera.aspect = window.innerWidth / window.innerHeight;
     camera.updateProjectionMatrix();
     renderer.setSize(window.innerWidth, window.innerHeight);
+    if (qualityMode === "ultra" && renderer.setPixelRatio) renderer.setPixelRatio(computePixelRatio());
   }
 
   function disposeGroup(group) {
@@ -1254,19 +1256,48 @@
     }
   }
 
-  function applyQuality(high) {
-    qualityHigh = !!high;
-    if (high) { perfStage = 0; perfToastShown = false; perfStep = 0; perfAccum = 0; perfFrames = 0; }
-    settings.quality = high ? "high" : "low";
+  // Пиксельное соотношение рендера. «Ультра» — суперсемплинг до длинной стороны 3840px (4K UHD):
+  // картинка рендерится в 4K и уменьшается под экран — резко и без ступенек.
+  function computePixelRatio() {
+    var dpr = window.devicePixelRatio || 1;
+    if (qualityMode === "low" || perfStage >= 2) return Math.min(dpr, 1.5);
+    if (qualityMode === "ultra") {
+      var longEdge = perfStage === 1 ? 2560 : 3840;
+      var cssLong = Math.max(window.innerWidth || 960, window.innerHeight || 540);
+      var pr4k = longEdge / Math.max(1, cssLong);
+      // не ниже родного разрешения экрана, но не выше 6x — иначе перегрев и вылеты
+      return clamp(Math.max(pr4k, Math.min(dpr, 3)), 1, 6);
+    }
+    if (perfStage === 1) return 2;
+    return Math.min(dpr, 3);
+  }
+
+  function applyQualityMode(mode, resetPerf) {
+    if (mode !== "ultra" && mode !== "high" && mode !== "low") mode = "high";
+    qualityMode = mode;
+    qualityHigh = mode !== "low";
+    if (resetPerf) { perfStage = 0; perfToastShown = false; perfStep = 0; perfAccum = 0; perfFrames = 0; }
+    settings.quality = mode;
     saveSettings();
     if (!renderer) return;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, high ? 3 : 1.5));
-    var needsUpdate = renderer.shadowMap.enabled !== high;
-    renderer.shadowMap.enabled = high;
-    if (sunLight) sunLight.castShadow = high;
-    fxLights.forEach(function (l) { l.visible = high; });
+    renderer.setPixelRatio(computePixelRatio());
+    var needsUpdate = renderer.shadowMap.enabled !== qualityHigh;
+    renderer.shadowMap.enabled = qualityHigh;
+    if (sunLight) {
+      sunLight.castShadow = qualityHigh;
+      var shSize = mode === "ultra" ? 4096 : (qualityHigh ? 2048 : 1024);
+      if (sunLight.shadow.mapSize.x !== shSize) {
+        sunLight.shadow.mapSize.set(shSize, shSize);
+        if (sunLight.shadow.map) { sunLight.shadow.map.dispose(); sunLight.shadow.map = null; }
+      }
+    }
+    fxLights.forEach(function (l) { l.visible = qualityHigh; });
     applyShadowFlags(needsUpdate);
     renderSettingsUI();
+  }
+
+  function applyQuality(high) {
+    applyQualityMode(high ? "high" : "low", !!high);
   }
 
   function addBlobShadow(parent, x, z, r) {
@@ -3053,7 +3084,7 @@
     }
 
     var types = monsterTypesFor(d, loc);
-    var baseSpeed = (4.5 + Math.min(d, 6) * 0.35) * loc.monsterSpeedMul * diff.speedMul;
+    var baseSpeed = (6.2 + Math.min(d, 6) * 0.45) * loc.monsterSpeedMul * diff.speedMul;
     types.forEach(function (typeKey) {
       var tc = MONSTER_TYPES[typeKey];
       var mspot = findSpot(20, 9, placedSpots.concat(monsters));
@@ -3686,7 +3717,7 @@
         turnRate = 3.4;
       } else if (m.state === "search") {
         targetX = m.lastSeenX; targetZ = m.lastSeenZ;
-        speed = m.speed * 0.72;
+        speed = m.speed * 0.92;
         turnRate = 2.6;
         if (dist2d(m.x, m.z, targetX, targetZ) < 1.6) {
           m.searchT -= dt;
@@ -3709,7 +3740,7 @@
             if (Math.random() < 0.3) m.waitT = rand(0.8, 2.4);
           }
           targetX = m.wanderX; targetZ = m.wanderZ;
-          speed = m.speed * 0.38;
+          speed = m.speed * 0.62;
         }
         turnRate = 1.7;
       }
@@ -3816,24 +3847,17 @@
     if (len > 1) { ix /= len; iz /= len; len = 1; }
 
     var wantSprint = (keys["shift"] || keys["Shift"] || sprintTouch || joyMag > 0.92) && moving && iz > 0.2;
-    var sprinting = wantSprint && p.stamina > 0 && !p.exhausted && p.grounded;
-    if (sprinting) {
-      p.stamina = Math.max(0, p.stamina - 17 * dt);
-      p.staminaDelay = 0.55;
-      if (p.stamina <= 0) p.exhausted = true;
-    } else {
-      p.staminaDelay = Math.max(0, p.staminaDelay - dt);
-      if (p.staminaDelay <= 0) {
-        p.stamina = Math.min(100, p.stamina + 13 * mods.staminaRegenMul * dt);
-        if (p.exhausted && p.stamina > 25) p.exhausted = false;
-      }
-    }
+    // усталости нет: спринт всегда доступен на полной скорости
+    var sprinting = wantSprint && p.grounded;
+    p.stamina = 100;
+    p.exhausted = false;
+    p.staminaDelay = 0;
     p.sprinting = sprinting;
     p.moving = moving;
     if (p.throwCd > 0) p.throwCd -= dt;
     if (throwTouch) tryThrow();
 
-    var speed = (sprinting ? 8.3 : 5.0) * mods.speedMul;
+    var speed = (sprinting ? 10.4 * mods.sprintMul : 6.6) * mods.speedMul;
     var sinY = Math.sin(p.yaw), cosY = Math.cos(p.yaw);
     var wishX = (-sinY * iz + cosY * ix) * speed;
     var wishZ = (-cosY * iz - sinY * ix) * speed;
@@ -4240,7 +4264,7 @@
     var p = player;
     if (id === "boots") mods.speedMul *= 1.12;
     else if (id === "heart") { p.maxHearts = Math.min(6, p.maxHearts + 1); p.hearts = Math.min(p.maxHearts, p.hearts + 1); }
-    else if (id === "stamina") mods.staminaRegenMul *= 1.4;
+    else if (id === "stamina") mods.sprintMul *= 1.12;
     else if (id === "camo") mods.detectMul *= 0.8;
     else if (id === "bag") { p.ammo = Math.min(p.maxAmmo, p.ammo + 3); mods.stunMul *= 1.3; }
     else if (id === "nose") mods.pickupR = Math.min(3.2, mods.pickupR + 0.65);
@@ -4425,6 +4449,7 @@
       if (el["diff-" + d]) el["diff-" + d].classList.toggle("selected", settings.diff === d);
     }
     if (el["quality-high"]) el["quality-high"].classList.toggle("selected", settings.quality === "high");
+    if (el["quality-ultra"]) el["quality-ultra"].classList.toggle("selected", settings.quality === "ultra");
     if (el["quality-low"]) el["quality-low"].classList.toggle("selected", settings.quality === "low");
   }
 
@@ -4456,6 +4481,9 @@
     }
     if (el["quality-high"]) el["quality-high"].addEventListener("click", function () {
       initAudio(); applyQuality(true); sfx.click();
+    });
+    if (el["quality-ultra"]) el["quality-ultra"].addEventListener("click", function () {
+      initAudio(); applyQualityMode("ultra", true); sfx.click();
     });
     if (el["quality-low"]) el["quality-low"].addEventListener("click", function () {
       initAudio(); applyQuality(false); sfx.click();
@@ -4506,7 +4534,7 @@
           if (perfStage === 0) {
             // этап 1: мягкое снижение разрешения, тени остаются
             perfStage = 1;
-            if (renderer) renderer.setPixelRatio(2);
+            if (renderer) renderer.setPixelRatio(computePixelRatio());
             showToast("Разрешение снижено, чтобы не лагало");
           } else {
             // этап 2: полная быстрая графика
@@ -4550,7 +4578,7 @@
     selLoc = clamp(selLoc, 0, progress.unlocked);
     if (selLoc !== settings.loc) saveSettings();
     applySkin(settings.skin);
-    applyQuality(settings.quality === "high");
+    applyQualityMode(settings.quality, true);
     renderLocationCards();
     renderSettingsUI();
     resetPlayer();
